@@ -35,6 +35,10 @@ CI runs emulator instrumentation on API 35, 36 and 37. Every job must pass befor
 ## In-app quick call
 
 - [ ] Choose a caller profile and a delay, then tap Schedule simulated call; verify the call is delivered with the selected caller after the saved delay.
+- [ ] Schedule a call 5 and 30 minutes ahead, lock the phone and leave it untouched; verify it rings on time with sound and vibration.
+- [ ] Verify vibration continues for the full 40 seconds in ring and vibrate modes, stops on answer/decline, and stays off in silent mode and Do Not Disturb.
+- [ ] Start a call from the Quick Settings tile (locked and unlocked), the home screen widget and each long-press shortcut without opening the app.
+- [ ] Check the notification header reads Call, the launcher shows AlibiCall with the new icon, and screen transitions follow the system animation setting.
 - [ ] Verify the action is unavailable until a caller profile and notification permission are available.
 - [ ] Tap again while a call is already scheduled, ringing or in progress; verify a duplicate is not created and the existing call is left unchanged.
 - [ ] Verify the schedule appears in the Schedules screen and can be cancelled or deleted there.
@@ -52,7 +56,7 @@ CI runs emulator instrumentation on API 35, 36 and 37. Every job must pass befor
 - [ ] Delete a pending schedule immediately before trigger; verify cancellation wins or active delivery is protected (never stale/duplicate UI).
 - [ ] Tap the notification; verify it opens only the persisted schedule and fictional profile in the app.
 - [ ] Answer and Decline from the notification (app closed, backgrounded and device locked), swipe the notification away, and End inside the app; verify state transitions and timeout cancellation.
-- [ ] Ring timeout: verify notification is removed and state becomes TimedOut after approximately 45 seconds, regardless of manual clock changes.
+- [ ] Ring timeout: verify notification is removed and state becomes TimedOut after 40 seconds, regardless of manual clock changes.
 - [ ] While ringing, change the system clock forward/backward and timezone; verify the timeout remains duration-based and does not end early or extend indefinitely.
 
 ## Audio and interruption modes

@@ -1,6 +1,11 @@
 package com.siddumoni.fakecall.ui.call
 
 import android.os.SystemClock
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -118,6 +123,7 @@ fun CallScreen(
 
     CallBackground(style, modifier) {
         BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
+            val screenHeight = maxHeight
             // Scrolls in landscape or at large font sizes; otherwise it fills the screen.
             Column(
                 modifier =
@@ -131,10 +137,23 @@ fun CallScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.SpaceBetween,
             ) {
-                val content = CallContent(name, number, phase, duration, controls)
-                when (style) {
-                    CallScreenStyle.GOOGLE_PHONE -> GooglePhoneCall(content, actions)
-                    CallScreenStyle.ONEPLUS -> OnePlusCall(content, actions)
+                // Fades between ringing, answered and ended, as phone apps do.
+                AnimatedContent(
+                    targetState = phase,
+                    transitionSpec = { fadeIn(tween(280, delayMillis = 90)) togetherWith fadeOut(tween(90)) },
+                    label = "call-phase",
+                ) { shown ->
+                    Column(
+                        modifier = Modifier.fillMaxWidth().heightIn(min = (screenHeight - 64.dp).coerceAtLeast(0.dp)),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        val content = CallContent(name, number, shown, duration, controls)
+                        when (style) {
+                            CallScreenStyle.GOOGLE_PHONE -> GooglePhoneCall(content, actions)
+                            CallScreenStyle.ONEPLUS -> OnePlusCall(content, actions)
+                        }
+                    }
                 }
             }
         }

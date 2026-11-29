@@ -8,12 +8,10 @@ import android.media.RingtoneManager
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.siddumoni.fakecall.notifications.ScheduledCallNotifications
-import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -34,8 +32,8 @@ class ScheduledCallNotificationsTest {
             channel?.description,
         )
         val actualChannel = requireNotNull(channel)
-        assertTrue(actualChannel.shouldVibrate())
-        assertArrayEquals(longArrayOf(0L, 1_000L, 1_000L), actualChannel.vibrationPattern)
+        // The app vibrates for the whole ring itself; a channel vibration would cut that short.
+        assertFalse(actualChannel.shouldVibrate())
     }
 
     @Test

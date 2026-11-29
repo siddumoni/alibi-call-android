@@ -15,4 +15,6 @@
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
     </style>
+    <!-- The invisible quick call entry point. -->
+    <style name="Theme.AlibiCall.Quick" parent="@android:style/Theme.Translucent.NoTitleBar" />
 </resources>

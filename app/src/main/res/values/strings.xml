@@ -1,6 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">AlibiCall</string>
+    <!-- Android shows the application label in notification headers; the launcher uses app_name. -->
+    <string name="notification_app_label">Call</string>
+    <string name="quick_trigger_label">Call</string>
+    <string name="quick_trigger_description">One tap starts a call after your saved delay.</string>
+    <string name="shortcut_call_10_seconds">Call in 10 sec</string>
+    <string name="shortcut_call_1_minute">Call in 1 min</string>
+    <string name="shortcut_call_5_minutes">Call in 5 min</string>
+    <string name="quick_setup_title">Start a call without opening the app</string>
+    <string name="quick_setup_description">Add the Quick Settings button or the home screen button, or long-press the app icon. All use your caller and delay from Call settings; the long-press options have fixed delays.</string>
+    <string name="quick_setup_add_tile">Add Quick Settings button</string>
+    <string name="quick_setup_add_widget">Add home screen button</string>
+    <string name="quick_setup_widget_manual">Long-press your home screen, choose Widgets, then Call.</string>
+    <string name="quick_setup_tile_already_added">The Quick Settings button is already added.</string>
+    <string name="quick_setup_exact_title">Allow on-time ringing</string>
+    <string name="quick_setup_exact_description">Turn on Alarms &amp; reminders so calls ring on time, even when your phone is locked.</string>
+    <string name="quick_setup_battery_title">Battery saving can delay calls</string>
+    <string name="quick_setup_battery_description">If a call is late, open battery settings, find this app (listed as Call) and choose not to optimise it.</string>
+    <string name="quick_setup_battery_open">Open battery settings</string>
+    <string name="quick_call_exact_required">Allow Alarms &amp; reminders so the call rings on time.</string>
     <string name="schedules_title">Scheduled simulations</string>
     <string name="schedules_home_description">Choose a fictional caller and when a local simulated call should appear.</string>
     <string name="schedules_open">Manage schedules</string>
@@ -15,10 +34,10 @@
     <string name="schedule_delivery_heading">Delivery timing</string>
     <string name="schedule_exact_title">Exact</string>
     <string name="schedule_exact_label">Exact delivery selected</string>
-    <string name="schedule_exact_description">Requires Alarms &amp; reminders special access. Android may still apply platform restrictions.</string>
+    <string name="schedule_exact_description">Rings on time, even when the phone is locked. Needs Alarms &amp; reminders access; an alarm icon shows while a call is pending.</string>
     <string name="schedule_approximate_title">Approximate</string>
     <string name="schedule_approximate_label">Approximate delivery selected</string>
-    <string name="schedule_approximate_description">Does not require exact-alarm access. Android may delay delivery for battery and Doze modes.</string>
+    <string name="schedule_approximate_description">No extra access, but the call can ring much later, often only after you unlock or open the app.</string>
     <string name="schedule_notifications_required">Enable notifications before creating or delivering a simulated call. Existing schedules may not deliver while notifications are blocked.</string>
     <string name="schedule_enable_notifications">Enable notifications</string>
     <string name="schedule_exact_permission_required">Exact timing is unavailable until you grant Alarms &amp; reminders access. Choose Approximate instead if you do not want to grant it.</string>
@@ -119,8 +138,8 @@
     <string name="quick_call_delay_invalid">Choose a delay from 1 second to 120 minutes.</string>
     <string name="quick_call_delay_save">Save delay</string>
     <string name="quick_call_start">Schedule simulated call</string>
-    <string name="quick_call_scheduled">Your simulated call is scheduled with the saved delay.</string>
-    <string name="quick_call_busy">A simulated call is already waiting or active.</string>
+    <string name="quick_call_scheduled">Call scheduled.</string>
+    <string name="quick_call_busy">A call is already on the way.</string>
     <string name="quick_call_notifications_required">Notifications are required to schedule a simulated call.</string>
     <string name="quick_call_start_failed">The simulated call could not be scheduled. Please try again.</string>
     <string name="call_style_heading">Call screen style</string>
@@ -131,6 +150,6 @@
     <string name="call_full_screen_heading">Locked screen</string>
     <string name="call_full_screen_title">Full-screen incoming call</string>
     <string name="call_full_screen_description">When on, the call fills the screen, also over the lock screen, showing the caller name. When off, it appears as a notification.</string>
-    <string name="call_full_screen_permission">Android is blocking full-screen notifications for AlibiCall.</string>
+    <string name="call_full_screen_permission">Android is blocking full-screen notifications for this app.</string>
     <string name="call_full_screen_open">Allow full-screen notifications</string>
 </resources>

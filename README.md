@@ -29,7 +29,8 @@ AGP 9.3.1 and Gradle 9.7.0 are within the published fully-supported Kotlin Gradl
 - Local caller-profile CRUD (fictional display name and optional number label), persisted in app-private Preferences DataStore.
 - Incoming and in-call screens in two styles (Google Phone and OnePlus dialer look-alikes) with working Answer, Decline, Mute, Keypad, Speaker, Hold and End controls. There is no audio connection, telephony or network integration, and the call screens and notification carry no simulation label (owner decision).
 - Opt-in full-screen incoming call over the lock screen.
-- In-app quick call: choose a caller and a delay of 1 second to 120 minutes, then tap Schedule simulated call. Delivery uses the same local alarm and notification pipeline as other scheduled calls.
+- Quick call: choose a caller and a delay of 1 second to 120 minutes. Start it from the app, a Quick Settings button, a home screen widget, or the long-press app shortcuts (fixed 10 second, 1 minute and 5 minute delays). All use the same exact alarm and notification pipeline as other scheduled calls and need Alarms & reminders access.
+- The launcher shows AlibiCall; notification headers and Android settings show the application label, Call.
 - Scheduled-call domain model with UUID/time-horizon validation, deterministic DST gap/overlap resolution, versioned persistence codec, app-private DataStore repository, atomic action-based transitions and emulator repository tests.
 - First-run privacy onboarding that explains the offline-only, fictional-profile and no-real-calls boundaries. Completion is stored as a single boolean in app-private Preferences DataStore.
 - Schedule create/edit/cancel/delete UI, exact and approximate alarms, contextual permission handling, notifications, ring timeout, and notification Answer and Decline actions (swiping the notification away also declines).
@@ -52,7 +53,7 @@ On Windows use `gradlew.bat`. Main-branch CI compiles against Android API 37.1 a
 
 ## Ringtone and vibration
 
-A ringing call repeats the default ringtone and a vibration pattern until it is answered, declined, silenced with a volume key on the call screen, or times out after about 45 seconds. Opening the notification shade also stops the sound. Android plays it, so silent mode, Do Not Disturb and audio routing apply. Use the schedule screen settings link to pick another tone. The app imports no audio files and plays no voice during a call.
+A ringing call repeats the default ringtone and vibrates until it is answered, declined, silenced with a volume key on the call screen, or times out after 40 seconds. Opening the notification shade also stops the sound. Android plays the sound, so silent mode, Do Not Disturb and audio routing apply. The app drives the vibration itself and skips it in silent mode, Do Not Disturb, or when the notification category is set to silent. Use the schedule screen settings link to pick another tone. The app imports no audio files and plays no voice during a call.
 
 ## Privacy and permissions
 

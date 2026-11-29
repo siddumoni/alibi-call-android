@@ -3,6 +3,8 @@ package com.siddumoni.fakecall
 import android.Manifest
 import android.content.ComponentName
 import android.content.pm.PackageManager
+import android.content.pm.ShortcutManager
+import android.os.ParcelFileDescriptor
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.siddumoni.fakecall.call.CallActivity
@@ -10,8 +12,12 @@ import com.siddumoni.fakecall.data.preferences.CallSettingsRepository
 import com.siddumoni.fakecall.data.preferences.CallerPresetRepository
 import com.siddumoni.fakecall.data.preferences.ScheduledCallRepository
 import com.siddumoni.fakecall.scheduling.ScheduledCallAlarmScheduler
+import com.siddumoni.fakecall.scheduling.ScheduledCallDeliveryMode
 import com.siddumoni.fakecall.scheduling.ScheduledCallState
+import com.siddumoni.fakecall.trigger.QuickCallActivity
 import com.siddumoni.fakecall.trigger.QuickCallOutcome
+import com.siddumoni.fakecall.trigger.QuickCallShortcuts
+import com.siddumoni.fakecall.trigger.QuickCallTileService
 import com.siddumoni.fakecall.trigger.QuickCallTrigger
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -35,6 +41,8 @@ class QuickCallTriggerTest {
     @Before
     fun setUp() {
         instrumentation.uiAutomation.grantRuntimePermission(context.packageName, Manifest.permission.POST_NOTIFICATIONS)
+        // Only ever granted: revoking this access makes Android stop the app under test.
+        shell("appops set ${context.packageName} SCHEDULE_EXACT_ALARM allow")
         runBlocking {
             clearSchedules()
             presets.save(callerId, "Asha", "")
@@ -57,7 +65,7 @@ class QuickCallTriggerTest {
         runBlocking {
             val before = System.currentTimeMillis()
 
-            val outcome = QuickCallTrigger(context).create(pendingId = null)
+            val outcome = QuickCallTrigger(context).create()
 
             val call = (outcome as QuickCallOutcome.Scheduled).call
             assertEquals(callerId, call.callerPresetId)
@@ -69,9 +77,35 @@ class QuickCallTriggerTest {
                     .single()
                     .state,
             )
-            assertEquals(QuickCallOutcome.Busy, QuickCallTrigger(context).create(pendingId = call.id))
+            assertEquals(ScheduledCallDeliveryMode.EXACT, call.deliveryMode)
+            assertEquals(QuickCallOutcome.Busy, QuickCallTrigger(context).create())
             assertEquals(1, schedules.calls.first().size)
         }
+
+    @Test
+    fun shortcutDelayOverridesTheSavedDelay() =
+        runBlocking {
+            val before = System.currentTimeMillis()
+
+            val outcome = QuickCallTrigger(context).create(delaySeconds = 60)
+
+            val call = (outcome as QuickCallOutcome.Scheduled).call
+            assertTrue(call.triggerAtEpochMillis in (before + 60_000L)..(System.currentTimeMillis() + 60_000L))
+        }
+
+    @Test
+    fun appPublishesQuickCallShortcutsAndKeepsTheEntryPointPrivate() {
+        QuickCallShortcuts.publish(context)
+
+        val shortcuts = context.getSystemService(ShortcutManager::class.java).dynamicShortcuts
+        assertEquals(setOf("call_10s", "call_1m", "call_5m"), shortcuts.map { it.id }.toSet())
+        val manager = context.packageManager
+        assertFalse(manager.getActivityInfo(ComponentName(context, QuickCallActivity::class.java), 0).exported)
+        assertEquals(
+            Manifest.permission.BIND_QUICK_SETTINGS_TILE,
+            manager.getServiceInfo(ComponentName(context, QuickCallTileService::class.java), 0).permission,
+        )
+    }
 
     @Test
     fun callScreenIsPrivateAndNoAccessibilityServiceIsPackaged() {
@@ -82,6 +116,11 @@ class QuickCallTriggerTest {
 
         assertFalse(activity.exported)
         assertTrue(services.none { service -> service.permission == Manifest.permission.BIND_ACCESSIBILITY_SERVICE })
+    }
+
+    private fun shell(command: String) {
+        val output = instrumentation.uiAutomation.executeShellCommand(command)
+        ParcelFileDescriptor.AutoCloseInputStream(output).use { it.readBytes() }
     }
 
     private suspend fun clearSchedules() {
