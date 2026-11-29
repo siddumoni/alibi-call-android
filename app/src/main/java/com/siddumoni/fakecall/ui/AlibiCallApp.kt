@@ -63,6 +63,7 @@ enum class AppScreen {
     CALLER_PRESETS,
     SCHEDULES,
     CALL_SETTINGS,
+    ABOUT,
 }
 
 data class CallSettingsActions(
@@ -121,6 +122,7 @@ fun AlibiCallApp(
     onRequestExactAlarmPermission: () -> Unit = {},
     onClearScheduleOperation: () -> Unit = {},
     quickSetup: QuickSetup = QuickSetup(),
+    onOpenAbout: () -> Unit = {},
 ) {
     AlibiCallTheme(settings = settings) {
         Surface(
@@ -148,6 +150,7 @@ fun AlibiCallApp(
                                                 AppScreen.THEME_SETTINGS -> R.string.theme_settings_title
                                                 AppScreen.CALLER_PRESETS -> R.string.caller_presets_title
                                                 AppScreen.CALL_SETTINGS -> R.string.call_settings_title
+                                                AppScreen.ABOUT -> R.string.about_title
                                                 else -> R.string.schedules_title
                                             },
                                         ),
@@ -178,7 +181,9 @@ fun AlibiCallApp(
                                 onOpenCallSettings = onOpenCallSettings,
                                 quickSetup = quickSetup,
                                 onRequestExactAlarms = onRequestExactAlarmPermission,
+                                onOpenAbout = onOpenAbout,
                             )
+                        AppScreen.ABOUT -> AboutScreen(modifier = Modifier.padding(innerPadding))
                         AppScreen.SCHEDULES ->
                             ScheduledCallsScreen(
                                 modifier = Modifier.padding(innerPadding),
@@ -337,6 +342,7 @@ private fun HomeScreen(
     onOpenCallSettings: () -> Unit,
     quickSetup: QuickSetup,
     onRequestExactAlarms: () -> Unit,
+    onOpenAbout: () -> Unit,
 ) {
     Column(
         modifier =
@@ -461,6 +467,9 @@ private fun HomeScreen(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        TextButton(onClick = onOpenAbout, modifier = Modifier.testTag("home-about")) {
+            Text(stringResource(R.string.about_open))
+        }
     }
 }
 

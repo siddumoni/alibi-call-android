@@ -152,6 +152,8 @@ fun CallScreen(
                         when (style) {
                             CallScreenStyle.GOOGLE_PHONE -> GooglePhoneCall(content, actions)
                             CallScreenStyle.ONEPLUS -> OnePlusCall(content, actions)
+                            CallScreenStyle.SAMSUNG -> SamsungCall(content, actions)
+                            CallScreenStyle.REDMI -> RedmiCall(content, actions)
                         }
                     }
                 }

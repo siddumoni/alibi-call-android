@@ -48,6 +48,10 @@ internal fun CallBackground(
                 Brush.verticalGradient(listOf(CallPalette.background, CallPalette.background))
             CallScreenStyle.ONEPLUS ->
                 Brush.verticalGradient(listOf(CallPalette.onePlusTop, CallPalette.onePlusBottom))
+            CallScreenStyle.SAMSUNG ->
+                Brush.verticalGradient(listOf(CallPalette.samsungTop, CallPalette.samsungBottom))
+            CallScreenStyle.REDMI ->
+                Brush.verticalGradient(listOf(CallPalette.redmiTop, CallPalette.redmiBottom))
         }
     Box(modifier.fillMaxSize().background(brush)) { content() }
 }

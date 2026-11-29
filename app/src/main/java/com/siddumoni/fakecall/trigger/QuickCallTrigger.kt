@@ -5,6 +5,7 @@ import com.siddumoni.fakecall.call.CallSession
 import com.siddumoni.fakecall.data.preferences.CallSettingsRepository
 import com.siddumoni.fakecall.data.preferences.CallerPresetRepository
 import com.siddumoni.fakecall.data.preferences.ScheduledCallRepository
+import com.siddumoni.fakecall.notifications.ScheduledCallDelivery
 import com.siddumoni.fakecall.notifications.ScheduledCallNotifications
 import com.siddumoni.fakecall.scheduling.ScheduleAlarmResult
 import com.siddumoni.fakecall.scheduling.ScheduledCall
@@ -13,7 +14,12 @@ import com.siddumoni.fakecall.scheduling.ScheduledCallAlarmScheduler
 import com.siddumoni.fakecall.scheduling.ScheduledCallDeliveryMode
 import com.siddumoni.fakecall.scheduling.ScheduledCallState
 import com.siddumoni.fakecall.settings.CallSettings
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.util.UUID
@@ -74,12 +80,12 @@ class QuickCallTrigger(
             }
         }
 
-        val delay = CallSettings.clampDelay(delaySeconds ?: settings.triggerDelaySeconds)
+        val delaySecondsToUse = CallSettings.clampDelay(delaySeconds ?: settings.triggerDelaySeconds)
         val call =
             ScheduledCall(
                 id = UUID.randomUUID().toString(),
                 callerPresetId = caller.id,
-                triggerAtEpochMillis = System.currentTimeMillis() + delay * 1_000L,
+                triggerAtEpochMillis = System.currentTimeMillis() + delaySecondsToUse * 1_000L,
                 deliveryMode = ScheduledCallDeliveryMode.EXACT,
             )
         schedules.upsert(call)
@@ -88,10 +94,28 @@ class QuickCallTrigger(
             return QuickCallOutcome.Failed
         }
         preferences.setQuickCallId(call.id)
+        if (delaySecondsToUse < SYSTEM_MINIMUM_ALARM_SECONDS) deliverSoon(call)
         return QuickCallOutcome.Scheduled(call)
     }
 
+    /**
+     * Android postpones alarms set less than five seconds ahead, so a shorter delay is timed here.
+     * The alarm stays registered in case the app is stopped first; delivery happens only once.
+     */
+    private fun deliverSoon(call: ScheduledCall) {
+        shortDelayScope.launch {
+            delay((call.triggerAtEpochMillis - System.currentTimeMillis()).coerceAtLeast(0L) + CLOCK_MARGIN_MILLIS)
+            ScheduledCallDelivery.deliver(appContext, call.id)
+        }
+    }
+
     private companion object {
+        const val SYSTEM_MINIMUM_ALARM_SECONDS = 5
+        const val CLOCK_MARGIN_MILLIS = 20L
+
+        /** Outlives the screen, tile or widget that asked for the call. */
+        val shortDelayScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
         /** Two taps in quick succession must not create two calls. */
         val mutex = Mutex()
     }

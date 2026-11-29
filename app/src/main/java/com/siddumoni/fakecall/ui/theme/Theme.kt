@@ -194,4 +194,9 @@ object CallPalette {
     val decline = Color(0xFFD93025)
     val onePlusTop = Color(0xFF1C2330)
     val onePlusBottom = Color(0xFF05070A)
+    val samsungTop = Color(0xFF1B2A41)
+    val samsungBottom = Color(0xFF060B14)
+    val panel = Color(0xFF141C2B)
+    val redmiTop = Color(0xFF262540)
+    val redmiBottom = Color(0xFF0A0A12)
 }

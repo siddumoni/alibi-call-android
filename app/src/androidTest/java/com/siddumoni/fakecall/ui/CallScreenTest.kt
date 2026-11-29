@@ -23,6 +23,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.siddumoni.fakecall.settings.CallScreenStyle
@@ -62,7 +63,7 @@ class CallScreenTest {
     }
 
     @Test
-    fun bothStylesShowAnIncomingCallWithoutSimulationWording() {
+    fun everyStyleShowsAnIncomingCallWithoutSimulationWording() {
         show()
 
         CallScreenStyle.entries.forEach { next ->
@@ -74,8 +75,8 @@ class CallScreenTest {
             composeRule.onNodeWithContentDescription("Decline").performScrollTo().performClick()
         }
         composeRule.runOnIdle {
-            assertEquals(2, answers)
-            assertEquals(2, hangUps)
+            assertEquals(CallScreenStyle.entries.size, answers)
+            assertEquals(CallScreenStyle.entries.size, hangUps)
         }
     }
 
@@ -131,6 +132,64 @@ class CallScreenTest {
         pressKeypad()
         composeRule.onNodeWithText("Hide keypad").performScrollTo().performClick()
         composeRule.onNodeWithText("Mute").assertExists()
+        composeRule.onNodeWithContentDescription("End call").performScrollTo().performClick()
+        composeRule.runOnIdle { assertEquals(1, hangUps) }
+    }
+
+    @Test
+    fun samsungStyleButtonsAnswerAndDeclineWithASidewaysSwipe() {
+        style = CallScreenStyle.SAMSUNG
+        show()
+
+        composeRule.onNodeWithTag("call-answer-swipe").performScrollTo().performTouchInput {
+            swipeRight(startX = centerX, endX = centerX + 600f, durationMillis = 400)
+        }
+        composeRule.runOnIdle { assertEquals(1, answers) }
+        composeRule.onNodeWithTag("call-decline-swipe").performScrollTo().performTouchInput {
+            swipeLeft(startX = centerX, endX = centerX - 600f, durationMillis = 400)
+        }
+        composeRule.runOnIdle { assertEquals(1, hangUps) }
+    }
+
+    @Test
+    fun redmiStyleButtonsAnswerAndDeclineWithAnUpwardSwipe() {
+        style = CallScreenStyle.REDMI
+        show()
+
+        composeRule.onNodeWithTag("call-answer-swipe").performScrollTo().performTouchInput {
+            swipeUp(startY = centerY, endY = centerY - 600f, durationMillis = 400)
+        }
+        composeRule.runOnIdle { assertEquals(1, answers) }
+        composeRule.onNodeWithTag("call-decline-swipe").performScrollTo().performTouchInput {
+            swipeUp(startY = centerY, endY = centerY - 600f, durationMillis = 400)
+        }
+        composeRule.runOnIdle { assertEquals(1, hangUps) }
+    }
+
+    @Test
+    fun samsungStyleInCallButtonsWork() {
+        inCallButtonsWork(CallScreenStyle.SAMSUNG)
+    }
+
+    @Test
+    fun redmiStyleInCallButtonsWork() {
+        inCallButtonsWork(CallScreenStyle.REDMI)
+    }
+
+    private fun inCallButtonsWork(chosen: CallScreenStyle) {
+        phase = CallPhase.ACTIVE
+        style = chosen
+        show()
+
+        toggle("Mute")
+        toggle("Speaker")
+        composeRule.onNodeWithText("Video call").performScrollTo().assertIsNotEnabled()
+        composeRule.onNodeWithText("Add call").performScrollTo().assertIsNotEnabled()
+        composeRule.onNodeWithText("Hold").performScrollTo().performClick()
+        composeRule.onNodeWithText("On hold").assertExists()
+        pressKeypad()
+        composeRule.onNodeWithText("Hide keypad").performScrollTo().performClick()
+        composeRule.onNodeWithText("Keypad").assertExists()
         composeRule.onNodeWithContentDescription("End call").performScrollTo().performClick()
         composeRule.runOnIdle { assertEquals(1, hangUps) }
     }

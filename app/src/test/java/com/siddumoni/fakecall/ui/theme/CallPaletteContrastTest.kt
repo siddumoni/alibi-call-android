@@ -18,6 +18,13 @@ class CallPaletteContrastTest {
                 secondaryText to onePlusBottom,
                 secondaryText to control,
                 onControlSelected to controlSelected,
+                onBackground to samsungTop,
+                secondaryText to samsungTop,
+                secondaryText to samsungBottom,
+                secondaryText to panel,
+                onBackground to redmiTop,
+                secondaryText to redmiTop,
+                secondaryText to redmiBottom,
             ).forEach { (foreground, behind) ->
                 val ratio = contrastRatio(foreground, behind)
                 assertTrue("$foreground on $behind is $ratio", ratio >= 4.5)

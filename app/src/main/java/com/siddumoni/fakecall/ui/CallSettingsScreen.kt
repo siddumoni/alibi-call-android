@@ -80,16 +80,13 @@ fun CallSettingsScreen(
 
         Heading(stringResource(R.string.call_style_heading))
         Body(stringResource(R.string.call_style_description))
-        Choice(
-            label = stringResource(R.string.call_style_google),
-            selected = settings.style == CallScreenStyle.GOOGLE_PHONE,
-            onClick = { onStyleChanged(CallScreenStyle.GOOGLE_PHONE) },
-        )
-        Choice(
-            label = stringResource(R.string.call_style_oneplus),
-            selected = settings.style == CallScreenStyle.ONEPLUS,
-            onClick = { onStyleChanged(CallScreenStyle.ONEPLUS) },
-        )
+        CallScreenStyle.entries.forEach { style ->
+            Choice(
+                label = stringResource(style.labelRes()),
+                selected = settings.style == style,
+                onClick = { onStyleChanged(style) },
+            )
+        }
         OutlinedButton(onClick = { selected?.let { onPreview(it.id) } }, enabled = selected != null) {
             Text(stringResource(R.string.call_style_preview))
         }
@@ -140,6 +137,14 @@ fun CallSettingsScreen(
         }
     }
 }
+
+private fun CallScreenStyle.labelRes(): Int =
+    when (this) {
+        CallScreenStyle.GOOGLE_PHONE -> R.string.call_style_google
+        CallScreenStyle.ONEPLUS -> R.string.call_style_oneplus
+        CallScreenStyle.SAMSUNG -> R.string.call_style_samsung
+        CallScreenStyle.REDMI -> R.string.call_style_redmi
+    }
 
 @Composable
 private fun DelayEditor(
