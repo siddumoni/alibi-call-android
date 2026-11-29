@@ -1,14 +1,6 @@
 # AlibiCall design
 
-## Scenarios and repeating calls
-
-A scenario (private DataStore `routines`) holds a caller, delay, ring time, optional automatic end and optional follow-up reminder. A scheduled call refers to it by ID; if the scenario is deleted, standard behaviour applies.
-
-A repeating call stores weekdays and a wall-clock time. `RecurrenceCoordinator` keeps exactly one pending exact schedule per enabled rule and rebuilds it after edits, delivery, restart, app update, clock or time-zone changes and app resume. Times follow the current time zone. A time skipped by daylight saving rings after the gap; a repeated time rings once. Each date is handled at most once. Overdue occurrences are recorded as missed and not rung late.
-
-Reminders are stored until shown and re-armed after restart; one overdue by more than a day is dropped. The automatic end is timed by the open call screen.
-
-Purpose and non-goals
+## Purpose and non-goals
 
 AlibiCall schedules a local, simulated incoming call on the device owner's phone. It does not place calls, spoof cellular caller ID, create call-log entries, or interact with telephony. It is intended as a personal convenience and must not impersonate emergency services, public authorities, banks, government agencies, or real businesses.
 
@@ -93,3 +85,11 @@ The launcher Activity uses edge-to-edge window handling. Day/night window resour
 Theme changes update Compose state immediately, update the application night mode, and persist the selection. DataStore read failures fall back to the documented defaults; write failures are displayed in the settings screen rather than silently claimed as saved. Theme state is passed down as immutable data and actions flow back to the ViewModel.
 
 The screenshot smoke suite captures both the Home and Appearance screens in Light, Dark and Pure Black mode. The suite validates successful rendering and non-empty capture dimensions; it is not a pixel-perfect golden-image comparison. Physical OnePlus/ColorOS splash, system-bar, wallpaper colour and live system-theme behaviour remains a device test.
+
+## Scenarios and repeating calls
+
+A scenario (private DataStore `routines`) holds a caller, delay, ring time, optional automatic end and optional follow-up reminder. A scheduled call refers to it by ID; if the scenario is deleted, standard behaviour applies.
+
+A repeating call stores weekdays and a wall-clock time. `RecurrenceCoordinator` keeps exactly one pending exact schedule per enabled rule and rebuilds it after edits, delivery, restart, app update, clock or time-zone changes and app resume. Times follow the current time zone. A time skipped by daylight saving rings after the gap; a repeated time rings once. Each date is handled at most once. Overdue occurrences are recorded as missed and not rung late.
+
+Reminders are stored until shown and re-armed after restart; one overdue by more than a day is dropped. The automatic end is timed by the open call screen.
