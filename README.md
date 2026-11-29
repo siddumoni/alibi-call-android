@@ -1,72 +1,85 @@
-# AlibiCall
+<p align="center"><img src="fastlane/metadata/android/en-US/images/icon.png" width="112" alt="AlibiCall icon"></p>
+<h1 align="center">AlibiCall</h1>
+<p align="center">A simulated incoming call, so you can step away from an uncomfortable situation.</p>
 
-AlibiCall is a private, offline Android application being built to schedule a locally simulated incoming call on the device owner's phone.
+> No call is made or received. Nobody is dialled. Everything happens on your phone, and the app has no internet access.
 
-It does not place real calls, spoof carrier caller ID, create call-log entries, or contact another person. It must not impersonate emergency services, authorities, banks, government bodies, or real companies.
+## Screenshots
 
-## Platform and toolchain
+<table><tr><td align="center"><img src="docs/screenshots/app-home.png" width="200" alt="Home"><br>Home</td><td align="center"><img src="docs/screenshots/app-callers.png" width="200" alt="Callers"><br>Callers</td><td align="center"><img src="docs/screenshots/app-schedules.png" width="200" alt="Schedules"><br>Schedules</td><td align="center"><img src="docs/screenshots/call-style-google-phone-incoming.png" width="200" alt="Incoming call"><br>Incoming call</td></tr></table>
 
-- Application ID: `com.siddumoni.fakecall`
-- Minimum SDK: 35 (Android 15)
-- Compile platform: Android 17 API 37.1 (minor API level 1)
-- Target SDK: 37
-- Kotlin Gradle Plugin and Compose compiler: 2.4.21
-- Android Gradle Plugin: 9.3.1
-- Gradle: 9.7.0
-- Compose BOM: 2026.11.01 (stable)
-- JDK: 17
+## Features
+- Any caller name, with an optional number label
+- Ring after 1 second (default) to 120 minutes, or at a date and time you pick
+- Start a call without opening the app
+- Four call screen designs with working in-call buttons and timer
+- Rings and vibrates for 40 seconds, also when the phone is locked
+- Light, dark and pure black themes
+- No ads, accounts or tracking
 
-AGP 9.3.1 and Gradle 9.7.0 are within the published fully-supported Kotlin Gradle Plugin compatibility range for Kotlin 2.4.20–2.4.21. The November 2026 stable Compose BOM selects Compose 1.13.0, which requires compile API 37.1. The project compiles against API 37.1 through AGP's minor API DSL while retaining targetSdk 37.
+## Get started
+You need Android 15 or later.
 
-## Implemented in the current development branch
+1. Install the app. APK files are on the [Releases](https://github.com/siddumoni/fake-call-android/releases) page.
+2. Open it and allow **notifications**.
+3. Allow **Alarms & reminders** when asked. Android lists the app as **Call** in settings.
+4. Add a caller under **Caller profiles**.
+5. Under **Call screen and quick call**, choose the caller, delay and screen design.
 
-- Preferences DataStore-backed appearance settings.
-- Follow system, Light and Dark appearance options.
-- Independent Pure black (AMOLED) and Dynamic colour toggles.
-- Central Material 3 light, dark and AMOLED palettes with WCAG AA text contrast checks.
-- Application-level night mode selection before the first Activity, edge-to-edge surfaces and saved screen state through mode changes.
-- Screenshot, interaction, preference and colour-contrast tests for the theme slice.
-- Local caller-profile CRUD (fictional display name and optional number label), persisted in app-private Preferences DataStore.
-- Incoming and in-call screens in two styles (Google Phone and OnePlus dialer look-alikes) with working Answer, Decline, Mute, Keypad, Speaker, Hold and End controls. There is no audio connection, telephony or network integration, and the call screens and notification carry no simulation label (owner decision).
-- Opt-in full-screen incoming call over the lock screen.
-- Quick call: choose a caller and a delay of 1 second to 120 minutes. Start it from the app, a Quick Settings button, a home screen widget, or the long-press app shortcuts (fixed 10 second, 1 minute and 5 minute delays). All use the same exact alarm and notification pipeline as other scheduled calls and need Alarms & reminders access.
-- The launcher shows AlibiCall; notification headers and Android settings show the application label, Call.
-- Scheduled-call domain model with UUID/time-horizon validation, deterministic DST gap/overlap resolution, versioned persistence codec, app-private DataStore repository, atomic action-based transitions and emulator repository tests.
-- First-run privacy onboarding that explains the offline-only, fictional-profile and no-real-calls boundaries. Completion is stored as a single boolean in app-private Preferences DataStore.
-- Schedule create/edit/cancel/delete UI, exact and approximate alarms, contextual permission handling, notifications, ring timeout, and notification Answer and Decline actions (swiping the notification away also declines).
-- Restart, app-update and exact-alarm-grant recovery through a non-exported receiver. A restart restores only future schedules and closes expired or interrupted records.
+## Start a call
 
-Physical-device delivery is unverified.
+| Way | How |
+|---|---|
+| In the app | **Call screen and quick call** → **Schedule simulated call** |
+| Quick Settings | Add the button from the home screen of the app, then swipe down and tap **Call** |
+| Home screen | Add the **Call** button, then tap it |
+| App icon | Long-press it and choose 10 seconds, 1 minute or 5 minutes |
+| Later | **Scheduled simulations** → pick a date and time |
 
-## Build
+The Quick Settings and home screen buttons use your saved caller and delay.
 
-Use the checked-in Gradle Wrapper:
+## During a call
 
-```bash
-./gradlew :app:assembleDebug
-./gradlew :app:testDebugUnitTest
-./gradlew :app:lintDebug
-./gradlew :app:connectedDebugAndroidTest
-```
+| Action | How |
+|---|---|
+| Answer or decline | Tap a button, or swipe it as the design shows |
+| Silence the ringing | Press a volume key on the call screen |
+| End the call | Tap the red button |
 
-On Windows use `gradlew.bat`. Main-branch CI compiles against Android API 37.1 and runs instrumented tests on an Android 17 emulator. CI adds emulator coverage for Android 15 (API 35), Android 16 (API 36) and Android 17 (API 37), using compact (360 dp), standard (~411 dp), expanded (600 dp), and compact-landscape (640×360 dp) configurations plus 200% font scaling on compact portrait configurations. Before emulator startup, CI attempts to make `/dev/kvm` accessible. The runner uses KVM hardware acceleration where available and selects Android Emulator TCG software emulation otherwise; the boot timeout is 15 minutes.
+Mute, Speaker, Hold and Keypad change what is shown on screen. There is no voice on the other end.
 
-## Ringtone and vibration
+For a full-screen call over the lock screen, turn on **Full-screen incoming call**. Otherwise the call arrives as a notification.
 
-A ringing call repeats the default ringtone and vibrates until it is answered, declined, silenced with a volume key on the call screen, or times out after 40 seconds. Opening the notification shade also stops the sound. Android plays the sound, so silent mode, Do Not Disturb and audio routing apply. The app drives the vibration itself and skips it in silent mode, Do Not Disturb, or when the notification category is set to silent. Use the schedule screen settings link to pick another tone. The app imports no audio files and plays no voice during a call.
+## Call screen designs
 
-## Privacy and permissions
+<table><tr><td align="center"><img src="docs/screenshots/call-style-google-phone-incoming.png" width="200" alt="Google dialer"><br>Google dialer</td><td align="center"><img src="docs/screenshots/call-style-oneplus-incoming.png" width="200" alt="OnePlus dialer"><br>OnePlus dialer</td><td align="center"><img src="docs/screenshots/call-style-samsung-incoming.png" width="200" alt="Samsung style"><br>Samsung style</td><td align="center"><img src="docs/screenshots/call-style-redmi-incoming.png" width="200" alt="Redmi style"><br>Redmi style</td></tr></table>
 
-The app requests notifications, exact alarms, vibration, restart recovery, full-screen intent (used only after opt-in) and a wake lock for the proximity sensor. AndroidX Core adds one signature-protected compatibility permission. CI checks the exact list; see [docs/SECURITY.md](docs/SECURITY.md).
+<table><tr><td align="center"><img src="docs/screenshots/call-style-google-phone-active.png" width="200" alt="Google dialer"><br>Google dialer</td><td align="center"><img src="docs/screenshots/call-style-oneplus-active.png" width="200" alt="OnePlus dialer"><br>OnePlus dialer</td><td align="center"><img src="docs/screenshots/call-style-samsung-active.png" width="200" alt="Samsung style"><br>Samsung style</td><td align="center"><img src="docs/screenshots/call-style-redmi-active.png" width="200" alt="Redmi style"><br>Redmi style</td></tr></table>
 
-No INTERNET, CALL_PHONE, READ_PHONE_STATE, READ_CALL_LOG, READ_CONTACTS, SEND_SMS, microphone, camera, location, analytics, advertising, tracking, crash reporting or remote configuration permissions are approved.
+These designs are inspired by common phone layouts and differ in details. AlibiCall is not affiliated with or endorsed by Google, OnePlus, Samsung or Xiaomi.
 
-## Project documentation
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| The call is late | Allow Alarms & reminders, and set the app (**Call**) to not be battery optimised |
+| No call appears | Allow notifications for the app |
+| No sound or vibration | Check silent mode and Do Not Disturb |
+| A quick button does nothing | Add a caller first, and check both permissions |
+
+## Privacy and responsible use
+No personal data is collected. Read the [privacy policy](docs/PRIVACY.md). Do not use the app to impersonate real people, organisations or emergency services.
+
+## For developers
 
 - [Architecture and design](docs/DESIGN.md)
 - [Security and privacy](docs/SECURITY.md)
 - [Physical-device checklist](docs/DEVICE_TESTS.md)
 - [Project status](docs/STATUS.md)
 - [Release signing](docs/RELEASING.md)
+- [Development and build](docs/DEVELOPMENT.md)
+- [Publishing on Google Play](docs/PLAY_STORE.md)
+- [Privacy policy](docs/PRIVACY.md)
 
-A `v<versionName>` tag on a `main` commit publishes a signed, minified release APK with its SHA-256 checksum. Without all four signing secrets the workflow fails and publishes nothing. See [docs/RELEASING.md](docs/RELEASING.md) for signing setup.
+## License
+[MIT](LICENSE)

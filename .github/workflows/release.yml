@@ -1,4 +1,4 @@
-name: Release APK
+name: Release
 
 on:
   push:
@@ -57,7 +57,7 @@ jobs:
           umask 077
           printf '%s' "$SIGNING_KEY_BASE64" | base64 --decode > "$RUNNER_TEMP/alibicall-release.jks"
           echo "ALIBICALL_KEYSTORE_PATH=$RUNNER_TEMP/alibicall-release.jks" >> "$GITHUB_ENV"
-      - name: Test and build the signed release APK
+      - name: Test and build the signed release APK and app bundle
         env:
           ALIBICALL_STORE_PASSWORD: ${{ secrets.ALIBICALL_STORE_PASSWORD }}
           ALIBICALL_KEY_ALIAS: ${{ secrets.ALIBICALL_KEY_ALIAS }}
@@ -66,12 +66,14 @@ jobs:
           ./gradlew --no-daemon --dependency-verification strict \
             :app:testDebugUnitTest \
             :app:lintDebug \
-            :app:assembleRelease
+            :app:assembleRelease \
+            :app:bundleRelease
           python3 scripts/check_merged_manifest.py --variant release \
             --manifest app/build/intermediates/merged_manifests/release/processReleaseManifest/AndroidManifest.xml
           mkdir -p release
           cp app/build/outputs/apk/release/app-release.apk release/AlibiCall-release.apk
-          (cd release && sha256sum AlibiCall-release.apk > SHA256SUMS.txt)
+          cp app/build/outputs/bundle/release/app-release.aab release/AlibiCall-release.aab
+          (cd release && sha256sum AlibiCall-release.apk AlibiCall-release.aab > SHA256SUMS.txt)
       - name: Verify the release signature
         run: |
           build_tools_version="${ANDROID_BUILD_TOOLS#build-tools;}"
@@ -80,6 +82,11 @@ jobs:
           echo "$certificates"
           if echo "$certificates" | grep -q 'CN=Android Debug'; then
             echo "::error::Refusing to publish an APK signed with a debug key."
+            exit 1
+          fi
+          bundle="$(jarsigner -verify -verbose -certs release/AlibiCall-release.aab)"
+          if ! echo "$bundle" | grep -q 'jar verified' || echo "$bundle" | grep -q 'CN=Android Debug'; then
+            echo "::error::The app bundle is not signed with the release key."
             exit 1
           fi
       - name: Remove the decoded keystore

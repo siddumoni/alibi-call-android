@@ -38,6 +38,9 @@ CI runs emulator instrumentation on API 35, 36 and 37. Every job must pass befor
 - [ ] Schedule a call 5 and 30 minutes ahead, lock the phone and leave it untouched; verify it rings on time with sound and vibration.
 - [ ] Verify vibration continues for the full 40 seconds in ring and vibrate modes, stops on answer/decline, and stays off in silent mode and Do Not Disturb.
 - [ ] Start a call from the Quick Settings tile (locked and unlocked), the home screen widget and each long-press shortcut without opening the app.
+- [ ] With a new install, verify the delay defaults to 1 second and a quick call rings after about 1 second, not 5.
+- [ ] For each of the four call designs, answer and decline by tap and by swipe, then use the in-call buttons.
+- [ ] Open About and privacy; verify the version and text.
 - [ ] Check the notification header reads Call, the launcher shows AlibiCall with the new icon, and screen transitions follow the system animation setting.
 - [ ] Verify the action is unavailable until a caller profile and notification permission are available.
 - [ ] Tap again while a call is already scheduled, ringing or in progress; verify a duplicate is not created and the existing call is left unchanged.

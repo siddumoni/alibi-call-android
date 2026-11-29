@@ -1,6 +1,6 @@
 # Project status
 
-Last updated: 2026-11-28
+Last updated: 2026-11-29
 
 ## Repository state
 
@@ -8,7 +8,8 @@ Last updated: 2026-11-28
 - Latest merge covered here: PR #33 at `76c77a4`.
 - Minimum OS: Android 15 (API 35); target SDK 37; compile platform Android 17 API 37.1.
 - Pull requests and `main` run build/unit/lint/manifest policy, CodeQL, secret scan, OSV and instrumented tests on seven configurations across API 35/36/37 (compact, standard, expanded, landscape and 200% compact font scale).
-- Production signing secrets are not configured and no release has been published.
+- The four signing secrets are configured by the owner. Release status: see the repository's Releases page.
+- Four call designs, 1-second default quick-call delay, MIT license, privacy policy, About screen and Play listing material are included; see PLAY_STORE.md.
 
 ## Toolchain
 
