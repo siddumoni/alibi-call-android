@@ -7,6 +7,12 @@ enum class CallScreenStyle {
 
     /** The OnePlus dialer. */
     ONEPLUS,
+
+    /** A layout following Samsung phone conventions. */
+    SAMSUNG,
+
+    /** A layout following Redmi phone conventions. */
+    REDMI,
 }
 
 data class CallSettings(
@@ -14,7 +20,7 @@ data class CallSettings(
     /** Opt-in: show the incoming call full screen, including over the lock screen. */
     val fullScreen: Boolean = false,
     val triggerCallerId: String? = null,
-    val triggerDelaySeconds: Int = 10,
+    val triggerDelaySeconds: Int = MIN_DELAY_SECONDS,
 ) {
     companion object {
         const val MIN_DELAY_SECONDS = 1

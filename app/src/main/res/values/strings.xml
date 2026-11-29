@@ -143,13 +143,25 @@
     <string name="quick_call_notifications_required">Notifications are required to schedule a simulated call.</string>
     <string name="quick_call_start_failed">The simulated call could not be scheduled. Please try again.</string>
     <string name="call_style_heading">Call screen style</string>
-    <string name="call_style_description">Pick the one that matches the Phone app on your phone, then preview it. These are look-alikes and may differ in small details.</string>
-    <string name="call_style_google">Google Phone (default on many OnePlus phones)</string>
+    <string name="call_style_description">Pick the one closest to the Phone app on your phone, then preview it. These are inspired designs and differ in details. Not affiliated with or endorsed by Google, OnePlus, Samsung or Xiaomi.</string>
+    <string name="call_style_google">Google dialer (default on many OnePlus phones)</string>
     <string name="call_style_oneplus">OnePlus dialer</string>
+    <string name="call_style_samsung">Samsung style</string>
+    <string name="call_style_redmi">Redmi style</string>
+    <string name="call_swipe_up">Swipe up</string>
     <string name="call_style_preview">Preview call screen</string>
     <string name="call_full_screen_heading">Locked screen</string>
     <string name="call_full_screen_title">Full-screen incoming call</string>
     <string name="call_full_screen_description">When on, the call fills the screen, also over the lock screen, showing the caller name. When off, it appears as a notification.</string>
     <string name="call_full_screen_permission">Android is blocking full-screen notifications for this app.</string>
     <string name="call_full_screen_open">Allow full-screen notifications</string>
+    <string name="about_open">About and privacy</string>
+    <string name="about_title">About</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_privacy_title">Privacy policy</string>
+    <string name="about_privacy_body">This app collects no personal data and has no internet permission, ads or analytics. Caller names, number labels, schedules and settings stay in the app\'s private storage on this phone and are never sent anywhere. Backup is turned off. Uninstalling the app or clearing its storage deletes everything. Questions: github.com/siddumoni/fake-call-android/issues</string>
+    <string name="about_use_title">Use it responsibly</string>
+    <string name="about_use_body">Calls are simulated on this phone only. Nobody is dialled. Do not use the app to impersonate real people, organisations or emergency services, or to mislead others to their harm. The app is not affiliated with or endorsed by any phone maker or Google.</string>
+    <string name="about_license_title">License</string>
+    <string name="about_license_body">MIT License. Copyright (c) 2026 siddumoni. Free to use, copy and change, provided without warranty. Libraries from the Android Open Source Project and JetBrains are used under the Apache License 2.0.</string>
 </resources>

@@ -1,0 +1,30 @@
+Stuck in an uncomfortable situation? AlibiCall rings your own phone with a simulated incoming call, so you have a reason to step away.
+
+This is a simulation. No call is made or received, nobody is dialled, and there is no audio from a caller.
+
+HOW IT WORKS
+• Add a caller with any name and an optional number label
+• Start a call after 1 second to 120 minutes, or pick a date and time
+• Answer or decline, with in-call buttons and a call timer
+
+START IT QUICKLY
+• Quick Settings button
+• Home screen button
+• Long-press shortcuts on the app icon
+
+MAKE IT FIT YOUR PHONE
+• Four call screen designs
+• Optional full-screen incoming call on the lock screen
+• Your ringtone, with vibration for the 40-second ring
+• Light, dark and pure black themes
+
+PRIVATE BY DESIGN
+No internet permission, no accounts, no ads and no tracking. Everything stays on your phone.
+
+GOOD TO KNOW
+• Requires Android 15 or later
+• Allow notifications and Alarms & reminders so calls ring on time
+• Notifications from this app are labelled "Call"
+• Do not use it to impersonate real people, organisations or emergency services
+
+Not affiliated with or endorsed by Google or any phone maker.

@@ -1,0 +1,1 @@
+Schedule a simulated incoming call and leave awkward situations politely.

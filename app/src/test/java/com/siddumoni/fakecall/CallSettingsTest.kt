@@ -26,6 +26,11 @@ class CallSettingsTest {
     }
 
     @Test
+    fun aQuickCallRingsAfterOneSecondByDefault() {
+        assertEquals(1, CallSettings().triggerDelaySeconds)
+    }
+
+    @Test
     fun fullScreenIsOffUntilTheUserTurnsItOn() {
         assertFalse(CallSettings().fullScreen)
     }

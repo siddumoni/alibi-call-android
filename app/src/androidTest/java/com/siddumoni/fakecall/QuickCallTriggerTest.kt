@@ -11,6 +11,7 @@ import com.siddumoni.fakecall.call.CallActivity
 import com.siddumoni.fakecall.data.preferences.CallSettingsRepository
 import com.siddumoni.fakecall.data.preferences.CallerPresetRepository
 import com.siddumoni.fakecall.data.preferences.ScheduledCallRepository
+import com.siddumoni.fakecall.notifications.ScheduledCallNotifications
 import com.siddumoni.fakecall.scheduling.ScheduledCallAlarmScheduler
 import com.siddumoni.fakecall.scheduling.ScheduledCallDeliveryMode
 import com.siddumoni.fakecall.scheduling.ScheduledCallState
@@ -21,9 +22,11 @@ import com.siddumoni.fakecall.trigger.QuickCallTileService
 import com.siddumoni.fakecall.trigger.QuickCallTrigger
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -56,7 +59,7 @@ class QuickCallTriggerTest {
         runBlocking {
             clearSchedules()
             presets.delete(callerId)
-            CallSettingsRepository(context).setTriggerDelaySeconds(10)
+            CallSettingsRepository(context).setTriggerDelaySeconds(1)
         }
     }
 
@@ -91,6 +94,24 @@ class QuickCallTriggerTest {
 
             val call = (outcome as QuickCallOutcome.Scheduled).call
             assertTrue(call.triggerAtEpochMillis in (before + 60_000L)..(System.currentTimeMillis() + 60_000L))
+        }
+
+    @Test
+    fun oneSecondDelayRingsBeforeTheSystemAlarmMinimum() =
+        runBlocking {
+            CallSettingsRepository(context).setTriggerDelaySeconds(1)
+
+            val call = (QuickCallTrigger(context).create() as QuickCallOutcome.Scheduled).call
+
+            // Android would hold an alarm back for five seconds.
+            val ringing =
+                withTimeoutOrNull(4_000L) {
+                    schedules.calls.first { calls ->
+                        calls.any { it.id == call.id && it.state == ScheduledCallState.RINGING }
+                    }
+                }
+            ScheduledCallNotifications.cancel(context, call.id)
+            assertNotNull(ringing)
         }
 
     @Test

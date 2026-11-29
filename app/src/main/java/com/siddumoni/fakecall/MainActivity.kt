@@ -146,6 +146,7 @@ class MainActivity : ComponentActivity() {
                         onStartQuickCall = ::scheduleQuickCall,
                     ),
                 onOpenCallSettings = { currentScreen = AppScreen.CALL_SETTINGS },
+                onOpenAbout = { currentScreen = AppScreen.ABOUT },
                 scheduledCalls = scheduledCalls,
                 scheduleOperationState = scheduleOperationState,
                 notificationsAllowed = notificationsAllowed,
