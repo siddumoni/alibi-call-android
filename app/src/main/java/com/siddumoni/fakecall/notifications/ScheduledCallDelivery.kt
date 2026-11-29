@@ -7,6 +7,7 @@ import com.siddumoni.fakecall.data.preferences.ScheduledCallRepository
 import com.siddumoni.fakecall.scheduling.ScheduledCallAction
 import com.siddumoni.fakecall.scheduling.ScheduledCallAlarmScheduler
 import com.siddumoni.fakecall.scheduling.ScheduledCallState
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 
 /** Starts ringing a due schedule. Safe to call more than once for the same schedule. */
@@ -60,6 +61,7 @@ object ScheduledCallDelivery {
             schedules.transition(id, ScheduledCallAction.TIMEOUT)
             return
         }
+        RingVibrator.start(appContext, id, ScheduledCallAlarmScheduler.RING_TIMEOUT_MILLIS)
         try {
             scheduler.scheduleTimeout(
                 id,
@@ -70,6 +72,13 @@ object ScheduledCallDelivery {
             // persisted state could remain RINGING forever. Fail closed and clean up.
             schedules.transition(id, ScheduledCallAction.TIMEOUT)
             ScheduledCallNotifications.cancel(appContext, id)
+            return
         }
+        // The phone's own alert for the new notification can interrupt the vibration that was just
+        // started, so start the remainder again once that has played. No effect if already stopped.
+        delay(SYSTEM_ALERT_SETTLE_MILLIS)
+        RingVibrator.resume(appContext, id)
     }
+
+    private const val SYSTEM_ALERT_SETTLE_MILLIS = 1_500L
 }

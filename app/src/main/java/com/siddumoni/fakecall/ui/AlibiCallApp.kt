@@ -1,7 +1,18 @@
 package com.siddumoni.fakecall.ui
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,11 +26,13 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -32,6 +45,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.siddumoni.fakecall.R
 import com.siddumoni.fakecall.callers.CallerPreset
@@ -58,6 +72,15 @@ data class CallSettingsActions(
     val onTriggerDelayChanged: (Int) -> Unit = {},
     val onOpenFullScreenSettings: () -> Unit = {},
     val onStartQuickCall: () -> Unit = {},
+)
+
+/** What the home screen offers for starting calls quickly and getting them to ring on time. */
+data class QuickSetup(
+    val exactAlarmNeeded: Boolean = false,
+    val batteryRestricted: Boolean = false,
+    val onAddWidget: () -> Unit = {},
+    val onAddTile: () -> Unit = {},
+    val onOpenBatterySettings: () -> Unit = {},
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -97,109 +120,144 @@ fun AlibiCallApp(
     onRequestNotificationPermission: () -> Unit = {},
     onRequestExactAlarmPermission: () -> Unit = {},
     onClearScheduleOperation: () -> Unit = {},
+    quickSetup: QuickSetup = QuickSetup(),
 ) {
     AlibiCallTheme(settings = settings) {
-        Scaffold(
+        Surface(
             modifier =
                 Modifier
                     .fillMaxSize()
                     .testTag("app-root"),
-            topBar = {
-                if (screen == AppScreen.THEME_SETTINGS ||
-                    screen == AppScreen.CALLER_PRESETS ||
-                    screen == AppScreen.SCHEDULES ||
-                    screen == AppScreen.CALL_SETTINGS
-                ) {
-                    TopAppBar(
-                        title = {
-                            Text(
-                                stringResource(
-                                    when (screen) {
-                                        AppScreen.THEME_SETTINGS -> R.string.theme_settings_title
-                                        AppScreen.CALLER_PRESETS -> R.string.caller_presets_title
-                                        AppScreen.CALL_SETTINGS -> R.string.call_settings_title
-                                        else -> R.string.schedules_title
-                                    },
-                                ),
+            color = MaterialTheme.colorScheme.background,
+        ) {
+            // Compose scales these by the system animation setting, so "remove animations" is honoured.
+            AnimatedContent(
+                targetState = screen,
+                transitionSpec = { screenTransition(initialState, targetState) },
+                label = "screen",
+            ) { target ->
+                Scaffold(
+                    modifier = Modifier.fillMaxSize(),
+                    topBar = {
+                        if (target != AppScreen.HOME && target != AppScreen.ONBOARDING) {
+                            TopAppBar(
+                                title = {
+                                    Text(
+                                        stringResource(
+                                            when (target) {
+                                                AppScreen.THEME_SETTINGS -> R.string.theme_settings_title
+                                                AppScreen.CALLER_PRESETS -> R.string.caller_presets_title
+                                                AppScreen.CALL_SETTINGS -> R.string.call_settings_title
+                                                else -> R.string.schedules_title
+                                            },
+                                        ),
+                                    )
+                                },
+                                navigationIcon = {
+                                    TextButton(onClick = onBack) {
+                                        Text(stringResource(R.string.back))
+                                    }
+                                },
                             )
-                        },
-                        navigationIcon = {
-                            TextButton(onClick = onBack) {
-                                Text(stringResource(R.string.back))
-                            }
-                        },
-                    )
+                        }
+                    },
+                ) { innerPadding ->
+                    when (target) {
+                        AppScreen.ONBOARDING ->
+                            OnboardingScreen(
+                                modifier = Modifier.padding(innerPadding),
+                                saveFailed = onboardingSaveFailed,
+                                onContinue = onCompleteOnboarding,
+                            )
+                        AppScreen.HOME ->
+                            HomeScreen(
+                                modifier = Modifier.padding(innerPadding),
+                                onOpenThemeSettings = onOpenThemeSettings,
+                                onOpenCallerPresets = onOpenCallerPresets,
+                                onOpenSchedules = onOpenSchedules,
+                                onOpenCallSettings = onOpenCallSettings,
+                                quickSetup = quickSetup,
+                                onRequestExactAlarms = onRequestExactAlarmPermission,
+                            )
+                        AppScreen.SCHEDULES ->
+                            ScheduledCallsScreen(
+                                modifier = Modifier.padding(innerPadding),
+                                calls = scheduledCalls,
+                                callerPresets = callerPresets,
+                                operationState = scheduleOperationState,
+                                notificationsAllowed = notificationsAllowed,
+                                exactAlarmAllowed = exactAlarmAllowed,
+                                onSave = onSaveSchedule,
+                                onCancel = onCancelSchedule,
+                                onDelete = onDeleteSchedule,
+                                onRequestNotifications = onRequestNotificationPermission,
+                                onRequestExactAlarms = onRequestExactAlarmPermission,
+                                onOpenNotificationSettings = onOpenScheduleNotificationSettings,
+                                onClearOperationState = onClearScheduleOperation,
+                            )
+                        AppScreen.THEME_SETTINGS ->
+                            ThemeSettingsScreen(
+                                modifier = Modifier.padding(innerPadding),
+                                settings = settings,
+                                onAppearanceChanged = onAppearanceChanged,
+                                onPureBlackChanged = onPureBlackChanged,
+                                onDynamicColorChanged = onDynamicColorChanged,
+                                saveFailed = saveFailed,
+                            )
+                        AppScreen.CALLER_PRESETS ->
+                            CallerPresetsScreen(
+                                modifier = Modifier.padding(innerPadding),
+                                presets = callerPresets,
+                                saveError = callerPresetSaveError,
+                                onSave = onSaveCallerPreset,
+                                onDelete = onDeleteCallerPreset,
+                                onPreview = { caller -> onPreviewCaller(caller.id) },
+                            )
+                        AppScreen.CALL_SETTINGS ->
+                            CallSettingsScreen(
+                                modifier = Modifier.padding(innerPadding),
+                                settings = callSettings,
+                                callers = callerPresets,
+                                access = callAccess,
+                                saveFailed = callSettingsSaveFailed,
+                                onStyleChanged = callSettingsActions.onStyleChanged,
+                                onFullScreenChanged = callSettingsActions.onFullScreenChanged,
+                                onTriggerCallerChanged = callSettingsActions.onTriggerCallerChanged,
+                                onTriggerDelayChanged = callSettingsActions.onTriggerDelayChanged,
+                                onPreview = onPreviewCaller,
+                                onRequestNotifications = onRequestNotificationPermission,
+                                onOpenFullScreenSettings = callSettingsActions.onOpenFullScreenSettings,
+                                onStartQuickCall = callSettingsActions.onStartQuickCall,
+                            )
+                    }
                 }
-            },
-        ) { innerPadding ->
-            when (screen) {
-                AppScreen.ONBOARDING ->
-                    OnboardingScreen(
-                        modifier = Modifier.padding(innerPadding),
-                        saveFailed = onboardingSaveFailed,
-                        onContinue = onCompleteOnboarding,
-                    )
-                AppScreen.HOME ->
-                    HomeScreen(
-                        modifier = Modifier.padding(innerPadding),
-                        onOpenThemeSettings = onOpenThemeSettings,
-                        onOpenCallerPresets = onOpenCallerPresets,
-                        onOpenSchedules = onOpenSchedules,
-                        onOpenCallSettings = onOpenCallSettings,
-                    )
-                AppScreen.SCHEDULES ->
-                    ScheduledCallsScreen(
-                        modifier = Modifier.padding(innerPadding),
-                        calls = scheduledCalls,
-                        callerPresets = callerPresets,
-                        operationState = scheduleOperationState,
-                        notificationsAllowed = notificationsAllowed,
-                        exactAlarmAllowed = exactAlarmAllowed,
-                        onSave = onSaveSchedule,
-                        onCancel = onCancelSchedule,
-                        onDelete = onDeleteSchedule,
-                        onRequestNotifications = onRequestNotificationPermission,
-                        onRequestExactAlarms = onRequestExactAlarmPermission,
-                        onOpenNotificationSettings = onOpenScheduleNotificationSettings,
-                        onClearOperationState = onClearScheduleOperation,
-                    )
-                AppScreen.THEME_SETTINGS ->
-                    ThemeSettingsScreen(
-                        modifier = Modifier.padding(innerPadding),
-                        settings = settings,
-                        onAppearanceChanged = onAppearanceChanged,
-                        onPureBlackChanged = onPureBlackChanged,
-                        onDynamicColorChanged = onDynamicColorChanged,
-                        saveFailed = saveFailed,
-                    )
-                AppScreen.CALLER_PRESETS ->
-                    CallerPresetsScreen(
-                        modifier = Modifier.padding(innerPadding),
-                        presets = callerPresets,
-                        saveError = callerPresetSaveError,
-                        onSave = onSaveCallerPreset,
-                        onDelete = onDeleteCallerPreset,
-                        onPreview = { caller -> onPreviewCaller(caller.id) },
-                    )
-                AppScreen.CALL_SETTINGS ->
-                    CallSettingsScreen(
-                        modifier = Modifier.padding(innerPadding),
-                        settings = callSettings,
-                        callers = callerPresets,
-                        access = callAccess,
-                        saveFailed = callSettingsSaveFailed,
-                        onStyleChanged = callSettingsActions.onStyleChanged,
-                        onFullScreenChanged = callSettingsActions.onFullScreenChanged,
-                        onTriggerCallerChanged = callSettingsActions.onTriggerCallerChanged,
-                        onTriggerDelayChanged = callSettingsActions.onTriggerDelayChanged,
-                        onPreview = onPreviewCaller,
-                        onRequestNotifications = onRequestNotificationPermission,
-                        onOpenFullScreenSettings = callSettingsActions.onOpenFullScreenSettings,
-                        onStartQuickCall = callSettingsActions.onStartQuickCall,
-                    )
             }
         }
     }
+}
+
+private const val TRANSITION_MILLIS = 350
+private const val FADE_OUT_MILLIS = 120
+
+/** Material shared-axis motion: deeper screens arrive from the end, going back returns from the start. */
+private fun AnimatedContentTransitionScope<AppScreen>.screenTransition(
+    from: AppScreen,
+    to: AppScreen,
+): ContentTransform {
+    val forward = from == AppScreen.ONBOARDING || from == AppScreen.HOME
+    val direction =
+        if (forward) {
+            AnimatedContentTransitionScope.SlideDirection.Start
+        } else {
+            AnimatedContentTransitionScope.SlideDirection.End
+        }
+    val motion = tween<IntOffset>(TRANSITION_MILLIS, easing = FastOutSlowInEasing)
+    val enter =
+        slideIntoContainer(direction, motion) { it / 4 } +
+            fadeIn(tween(TRANSITION_MILLIS - FADE_OUT_MILLIS, delayMillis = FADE_OUT_MILLIS)) +
+            scaleIn(tween(TRANSITION_MILLIS), initialScale = if (to == AppScreen.HOME) 1.02f else 0.97f)
+    val exit = slideOutOfContainer(direction, motion) { it / 4 } + fadeOut(tween(FADE_OUT_MILLIS))
+    return enter togetherWith exit
 }
 
 @Composable
@@ -277,6 +335,8 @@ private fun HomeScreen(
     onOpenCallerPresets: () -> Unit,
     onOpenSchedules: () -> Unit,
     onOpenCallSettings: () -> Unit,
+    quickSetup: QuickSetup,
+    onRequestExactAlarms: () -> Unit,
 ) {
     Column(
         modifier =
@@ -297,6 +357,17 @@ private fun HomeScreen(
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        AnimatedVisibility(visible = quickSetup.exactAlarmNeeded) {
+            HomeCard(
+                title = stringResource(R.string.quick_setup_exact_title),
+                description = stringResource(R.string.quick_setup_exact_description),
+                warning = true,
+            ) {
+                Button(onClick = onRequestExactAlarms, modifier = Modifier.testTag("home-allow-exact")) {
+                    Text(stringResource(R.string.schedule_open_exact_settings))
+                }
+            }
+        }
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(
                 modifier = Modifier.padding(20.dp),
@@ -363,12 +434,60 @@ private fun HomeScreen(
                 }
             }
         }
+        HomeCard(
+            title = stringResource(R.string.quick_setup_title),
+            description = stringResource(R.string.quick_setup_description),
+        ) {
+            Button(onClick = quickSetup.onAddTile, modifier = Modifier.fillMaxWidth().testTag("home-add-tile")) {
+                Text(stringResource(R.string.quick_setup_add_tile))
+            }
+            Button(onClick = quickSetup.onAddWidget, modifier = Modifier.fillMaxWidth().testTag("home-add-widget")) {
+                Text(stringResource(R.string.quick_setup_add_widget))
+            }
+        }
+        if (quickSetup.batteryRestricted) {
+            HomeCard(
+                title = stringResource(R.string.quick_setup_battery_title),
+                description = stringResource(R.string.quick_setup_battery_description),
+            ) {
+                TextButton(onClick = quickSetup.onOpenBatterySettings) {
+                    Text(stringResource(R.string.quick_setup_battery_open))
+                }
+            }
+        }
         Spacer(modifier = Modifier.height(8.dp))
         Text(
             text = stringResource(R.string.home_simulation_notice),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+}
+
+@Composable
+private fun HomeCard(
+    title: String,
+    description: String,
+    warning: Boolean = false,
+    actions: @Composable ColumnScope.() -> Unit,
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors =
+            if (warning) {
+                CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
+            } else {
+                CardDefaults.cardColors()
+            },
+    ) {
+        Column(
+            modifier = Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(text = title, style = MaterialTheme.typography.titleMedium)
+            Text(text = description, style = MaterialTheme.typography.bodyMedium)
+            actions()
+        }
     }
 }
 

@@ -173,6 +173,7 @@ fun ScheduledCallsScreen(
         } else {
             items(calls, key = { it.id }) { call ->
                 ScheduledCallCard(
+                    modifier = Modifier.animateItem(),
                     call = call,
                     caller = callerPresets.firstOrNull { it.id == call.callerPresetId },
                     onEdit = {
@@ -236,6 +237,7 @@ private fun ScheduledCallCard(
     onEdit: () -> Unit,
     onCancel: () -> Unit,
     onDelete: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val zone = remember { ZoneId.systemDefault() }
     val dateFormatter = remember { DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM).withLocale(Locale.getDefault()) }
@@ -243,7 +245,7 @@ private fun ScheduledCallCard(
         remember(call.triggerAtEpochMillis, zone) {
             Instant.ofEpochMilli(call.triggerAtEpochMillis).atZone(zone).format(dateFormatter)
         }
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Card(modifier = modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -329,7 +331,7 @@ private fun ScheduleEditorDialog(
         mutableStateOf(existing?.callerPresetId ?: callerPresets.firstOrNull()?.id.orEmpty())
     }
     var selectedMode by rememberSaveable(existing?.id) {
-        mutableStateOf(existing?.deliveryMode ?: ScheduledCallDeliveryMode.APPROXIMATE)
+        mutableStateOf(existing?.deliveryMode ?: ScheduledCallDeliveryMode.EXACT)
     }
     var callerMenuExpanded by remember { mutableStateOf(false) }
     var validationMessage by remember(existing?.id) { mutableStateOf<String?>(null) }

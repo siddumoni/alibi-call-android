@@ -6,7 +6,7 @@ AlibiCall is an offline local simulation, not a telephony application. It must n
 
 ## Permission policy
 
-The app declares `POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM`, `VIBRATE`, `RECEIVE_BOOT_COMPLETED`, `USE_FULL_SCREEN_INTENT` and `WAKE_LOCK`, in addition to AndroidX Core's signature-protected package permission described below. Notification permission is requested only in context. Exact scheduling is available only after `canScheduleExactAlarms()` reports user-granted Alarms & reminders access; approximate mode does not require it. `VIBRATE` enables the notification channel's pattern; ringtone and vibration are user-controlled in Android channel settings through the schedule screen. The app imports no audio files and runs no background audio of its own; keypad tones play only while the call screen is open. CI inspects both final merged manifests and uses a separate, exact allowlist for debug and release. A library-added permission is allowed only with a written rationale; requested permission names, defined permission names and each defined permission's protection level are checked exactly.
+The app declares `POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM`, `VIBRATE`, `RECEIVE_BOOT_COMPLETED`, `USE_FULL_SCREEN_INTENT` and `WAKE_LOCK`, in addition to AndroidX Core's signature-protected package permission described below. Notification permission is requested only in context. Exact scheduling is available only after `canScheduleExactAlarms()` reports user-granted Alarms & reminders access; approximate mode does not require it. `VIBRATE` lets the app vibrate for the 40-second ring with a finite waveform; it is skipped in silent mode, Do Not Disturb, or when the notification category is silenced. The ringtone is user-controlled in Android channel settings through the schedule screen. Exact delivery uses `setAlarmClock`, so a pending call shows the system alarm icon. The app imports no audio files and runs no background audio of its own; keypad tones play only while the call screen is open. CI inspects both final merged manifests and uses a separate, exact allowlist for debug and release. A library-added permission is allowed only with a written rationale; requested permission names, defined permission names and each defined permission's protection level are checked exactly.
 
 The current merged-manifest allowlist contains only AndroidX Core's package-specific signature permission:
 
@@ -31,7 +31,7 @@ No INTERNET, CALL_PHONE, READ_PHONE_STATE, READ_CALL_LOG, READ_CONTACTS, SEND_SM
 
 ## Component exposure
 
-Every component is non-exported except the launcher Activity, which ignores intent data. The call screen Activity and the scheduled-alarm, timeout and notification-dismiss receivers are explicitly non-exported. Alarm and notification action PendingIntents are explicit and immutable, and use unique data URIs per schedule. Notification content opens the non-exported call screen with the app-specific `alibicall://scheduled-call/<UUID>` URI; it accepts only the exact scheme/authority and a validated UUID path segment, optionally followed by exactly `answer` (or a `preview` URI with a caller ID), then reloads schedule state and caller data from private storage. Over the lock screen it offers call controls only, with no way into the rest of the app.
+Every component is non-exported except the launcher Activity, which ignores intent data, and the Quick Settings tile service, which Android requires to be exported and which only holders of the system `BIND_QUICK_SETTINGS_TILE` permission can bind. The quick call Activity used by the widget and app shortcuts, and the widget provider, are non-exported, so other apps cannot start calls. A person holding the phone can start a call from the tile, including on a locked screen where the device allows it. The call screen Activity and the scheduled-alarm, timeout and notification-dismiss receivers are explicitly non-exported. Alarm and notification action PendingIntents are explicit and immutable, and use unique data URIs per schedule. Notification content opens the non-exported call screen with the app-specific `alibicall://scheduled-call/<UUID>` URI; it accepts only the exact scheme/authority and a validated UUID path segment, optionally followed by exactly `answer` (or a `preview` URI with a caller ID), then reloads schedule state and caller data from private storage. Over the lock screen it offers call controls only, with no way into the rest of the app.
 
 ## Data protection
 
@@ -55,7 +55,7 @@ Source review on 2026-11-28 at `ebd9df8`, before the full-screen call screen was
 
 Confirmed:
 
-- Only the launcher Activity is exported.
+- Only the launcher Activity was exported at that review (the permission-protected tile service was added later).
 - All PendingIntents are explicit and immutable.
 - Backup and device transfer are excluded; there is no network permission.
 - The only app log message is a generic restore failure with no record data.

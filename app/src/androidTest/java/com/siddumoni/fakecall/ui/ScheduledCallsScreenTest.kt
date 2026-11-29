@@ -3,6 +3,7 @@ package com.siddumoni.fakecall.ui
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -31,7 +32,7 @@ class ScheduledCallsScreenTest {
     }
 
     @Test
-    fun scheduleEditorUsesApproximateByDefaultAndCanSelectExactExplicitly() {
+    fun scheduleEditorSelectsExactByDefault() {
         val caller = CallerPreset(UUID.randomUUID().toString(), "Fictional caller", "")
         var saved: ScheduledCall? = null
 
@@ -55,7 +56,7 @@ class ScheduledCallsScreenTest {
 
         scrollListTo("schedule-add-button").performClick()
         composeRule.onNodeWithText("Approximate").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("Exact").performScrollTo().performClick()
+        composeRule.onNodeWithText("Exact").performScrollTo().assertIsSelected()
         composeRule.onNodeWithTag("schedule-save-button").performClick()
 
         composeRule.runOnIdle {

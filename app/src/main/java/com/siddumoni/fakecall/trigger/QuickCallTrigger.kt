@@ -12,7 +12,10 @@ import com.siddumoni.fakecall.scheduling.ScheduledCallAction
 import com.siddumoni.fakecall.scheduling.ScheduledCallAlarmScheduler
 import com.siddumoni.fakecall.scheduling.ScheduledCallDeliveryMode
 import com.siddumoni.fakecall.scheduling.ScheduledCallState
+import com.siddumoni.fakecall.settings.CallSettings
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.util.UUID
 
 sealed interface QuickCallOutcome {
@@ -27,10 +30,13 @@ sealed interface QuickCallOutcome {
 
     data object NotificationsBlocked : QuickCallOutcome
 
+    /** Without Alarms & reminders access a call could ring long after it was wanted. */
+    data object ExactAlarmsBlocked : QuickCallOutcome
+
     data object Failed : QuickCallOutcome
 }
 
-/** Schedules an in-app quick call using the saved caller and delay. */
+/** Schedules a quick call from the app, the Quick Settings tile, the widget or an app shortcut. */
 class QuickCallTrigger(
     context: Context,
 ) {
@@ -38,18 +44,27 @@ class QuickCallTrigger(
     private val schedules = ScheduledCallRepository(appContext)
     private val scheduler = ScheduledCallAlarmScheduler(appContext)
 
-    suspend fun create(pendingId: String?): QuickCallOutcome {
-        val settings = CallSettingsRepository(appContext).settings.first()
+    /** [delaySeconds] overrides the saved delay. */
+    suspend fun create(delaySeconds: Int? = null): QuickCallOutcome = mutex.withLock { createLocked(delaySeconds) }
+
+    private suspend fun createLocked(delaySeconds: Int?): QuickCallOutcome {
+        val preferences = CallSettingsRepository(appContext)
+        val settings = preferences.settings.first()
         val callers = CallerPresetRepository(appContext).presets.first()
         val caller =
             callers.firstOrNull { it.id == settings.triggerCallerId }
                 ?: callers.firstOrNull()
                 ?: return QuickCallOutcome.NoCaller
         if (!ScheduledCallNotifications.canPost(appContext)) return QuickCallOutcome.NotificationsBlocked
+        if (!scheduler.canScheduleExactAlarms()) return QuickCallOutcome.ExactAlarmsBlocked
 
+        val pendingId = preferences.quickCallId.first()
+        val now = System.currentTimeMillis()
         for (existing in schedules.calls.first()) {
             when {
-                existing.id == pendingId && existing.state == ScheduledCallState.SCHEDULED -> return QuickCallOutcome.Busy
+                existing.id == pendingId &&
+                    existing.state == ScheduledCallState.SCHEDULED &&
+                    existing.triggerAtEpochMillis > now -> return QuickCallOutcome.Busy
                 existing.state == ScheduledCallState.RINGING -> return QuickCallOutcome.Busy
                 existing.state == ScheduledCallState.IN_CALL -> {
                     if (CallSession.activeCallId == existing.id) return QuickCallOutcome.Busy
@@ -59,23 +74,25 @@ class QuickCallTrigger(
             }
         }
 
+        val delay = CallSettings.clampDelay(delaySeconds ?: settings.triggerDelaySeconds)
         val call =
             ScheduledCall(
                 id = UUID.randomUUID().toString(),
                 callerPresetId = caller.id,
-                triggerAtEpochMillis = System.currentTimeMillis() + settings.triggerDelaySeconds * 1_000L,
-                deliveryMode =
-                    if (scheduler.canScheduleExactAlarms()) {
-                        ScheduledCallDeliveryMode.EXACT
-                    } else {
-                        ScheduledCallDeliveryMode.APPROXIMATE
-                    },
+                triggerAtEpochMillis = System.currentTimeMillis() + delay * 1_000L,
+                deliveryMode = ScheduledCallDeliveryMode.EXACT,
             )
         schedules.upsert(call)
         if (scheduler.schedule(call) != ScheduleAlarmResult.SCHEDULED) {
             schedules.remove(call.id)
             return QuickCallOutcome.Failed
         }
+        preferences.setQuickCallId(call.id)
         return QuickCallOutcome.Scheduled(call)
+    }
+
+    private companion object {
+        /** Two taps in quick succession must not create two calls. */
+        val mutex = Mutex()
     }
 }

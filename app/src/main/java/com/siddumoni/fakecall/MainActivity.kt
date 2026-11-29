@@ -2,11 +2,16 @@ package com.siddumoni.fakecall
 
 import android.Manifest
 import android.app.AlarmManager
+import android.app.StatusBarManager
+import android.appwidget.AppWidgetManager
 import android.content.ActivityNotFoundException
+import android.content.ComponentName
 import android.content.Intent
+import android.graphics.drawable.Icon
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
 import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -29,13 +34,16 @@ import com.siddumoni.fakecall.onboarding.OnboardingViewModel
 import com.siddumoni.fakecall.scheduling.ScheduledCallsViewModel
 import com.siddumoni.fakecall.settings.CallSettingsViewModel
 import com.siddumoni.fakecall.settings.ThemeSettingsViewModel
+import com.siddumoni.fakecall.trigger.QuickCall
 import com.siddumoni.fakecall.trigger.QuickCallOutcome
-import com.siddumoni.fakecall.trigger.QuickCallTrigger
+import com.siddumoni.fakecall.trigger.QuickCallShortcuts
+import com.siddumoni.fakecall.trigger.QuickCallTileService
+import com.siddumoni.fakecall.trigger.QuickCallWidgetProvider
 import com.siddumoni.fakecall.ui.AlibiCallApp
 import com.siddumoni.fakecall.ui.AppScreen
 import com.siddumoni.fakecall.ui.CallAccess
 import com.siddumoni.fakecall.ui.CallSettingsActions
-import kotlinx.coroutines.CancellationException
+import com.siddumoni.fakecall.ui.QuickSetup
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -46,7 +54,6 @@ class MainActivity : ComponentActivity() {
     private val callSettingsViewModel: CallSettingsViewModel by viewModels()
     private var notificationsAllowed by mutableStateOf(false)
     private var exactAlarmAllowed by mutableStateOf(false)
-    private var quickCallPendingId: String? = null
     private var quickCallSubmissionInProgress = false
 
     private val notificationPermissionLauncher =
@@ -59,12 +66,12 @@ class MainActivity : ComponentActivity() {
             refreshSchedulePermissions()
             scheduledCallsViewModel.reconcilePendingAlarms(notificationsAllowed)
         }
+    private var batteryRestricted by mutableStateOf(false)
     private var currentScreen by mutableStateOf(AppScreen.HOME)
     private var callAccess by mutableStateOf(CallAccess())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        quickCallPendingId = savedInstanceState?.getString(STATE_QUICK_CALL_PENDING_ID)
         val initialOnboardingComplete = (application as AlibiCallApplication).initialOnboardingCompleted
         val restoredScreen =
             savedInstanceState
@@ -81,6 +88,7 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) scheduledCallsViewModel.endOrphanedCalls()
         enableEdgeToEdge()
         ScheduledCallNotifications.ensureChannel(this)
+        QuickCallShortcuts.publish(this)
         refreshSchedulePermissions()
         setContent {
             val settings by themeViewModel.settings.collectAsState()
@@ -148,6 +156,14 @@ class MainActivity : ComponentActivity() {
                 onRequestNotificationPermission = ::requestNotificationPermission,
                 onRequestExactAlarmPermission = ::requestExactAlarmPermission,
                 onClearScheduleOperation = scheduledCallsViewModel::clearOperationState,
+                quickSetup =
+                    QuickSetup(
+                        exactAlarmNeeded = !exactAlarmAllowed,
+                        batteryRestricted = batteryRestricted,
+                        onAddWidget = ::addHomeScreenWidget,
+                        onAddTile = ::addQuickSettingsTile,
+                        onOpenBatterySettings = ::openBatterySettings,
+                    ),
             )
         }
     }
@@ -162,6 +178,8 @@ class MainActivity : ComponentActivity() {
         notificationsAllowed = ScheduledCallNotifications.canPost(this)
         val manager = getSystemService(ALARM_SERVICE) as AlarmManager
         exactAlarmAllowed = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || manager.canScheduleExactAlarms()
+        batteryRestricted =
+            !getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)
         callAccess =
             CallAccess(
                 notifications = notificationsAllowed,
@@ -216,29 +234,42 @@ class MainActivity : ComponentActivity() {
         quickCallSubmissionInProgress = true
         lifecycleScope.launch {
             try {
-                val outcome =
-                    try {
-                        QuickCallTrigger(this@MainActivity).create(pendingId = quickCallPendingId)
-                    } catch (exception: Exception) {
-                        if (exception is CancellationException) throw exception
-                        QuickCallOutcome.Failed
-                    }
-
-                if (outcome is QuickCallOutcome.Scheduled) quickCallPendingId = outcome.call.id
-                val message =
-                    when (outcome) {
-                        is QuickCallOutcome.Scheduled -> R.string.quick_call_scheduled
-                        QuickCallOutcome.Busy -> R.string.quick_call_busy
-                        QuickCallOutcome.NoCaller -> R.string.quick_call_requires_caller
-                        QuickCallOutcome.NotificationsBlocked -> R.string.quick_call_notifications_required
-                        QuickCallOutcome.Failed -> R.string.quick_call_start_failed
-                    }
-                Toast.makeText(this@MainActivity, message, Toast.LENGTH_LONG).show()
-                if (outcome == QuickCallOutcome.NotificationsBlocked) requestNotificationPermission()
+                val outcome = QuickCall.run(applicationContext)
+                QuickCall.showMessage(applicationContext, outcome)
+                when (outcome) {
+                    QuickCallOutcome.NotificationsBlocked -> requestNotificationPermission()
+                    QuickCallOutcome.ExactAlarmsBlocked -> requestExactAlarmPermission()
+                    else -> Unit
+                }
             } finally {
                 quickCallSubmissionInProgress = false
             }
         }
+    }
+
+    private fun addHomeScreenWidget() {
+        val widgets = getSystemService(AppWidgetManager::class.java)
+        val provider = ComponentName(this, QuickCallWidgetProvider::class.java)
+        if (!widgets.isRequestPinAppWidgetSupported || !widgets.requestPinAppWidget(provider, null, null)) {
+            Toast.makeText(this, R.string.quick_setup_widget_manual, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun addQuickSettingsTile() {
+        getSystemService(StatusBarManager::class.java).requestAddTileService(
+            ComponentName(this, QuickCallTileService::class.java),
+            getString(R.string.quick_trigger_label),
+            Icon.createWithResource(this, R.drawable.ic_notification),
+            mainExecutor,
+        ) { result ->
+            if (result == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED) {
+                Toast.makeText(this, R.string.quick_setup_tile_already_added, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun openBatterySettings() {
+        openSettings(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
     }
 
     private fun openFullScreenSettings() {
@@ -256,12 +287,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putString(STATE_CURRENT_SCREEN, currentScreen.name)
-        quickCallPendingId?.let { outState.putString(STATE_QUICK_CALL_PENDING_ID, it) }
         super.onSaveInstanceState(outState)
     }
 
     private companion object {
         const val STATE_CURRENT_SCREEN = "current_screen"
-        const val STATE_QUICK_CALL_PENDING_ID = "quick_call_pending_id"
     }
 }

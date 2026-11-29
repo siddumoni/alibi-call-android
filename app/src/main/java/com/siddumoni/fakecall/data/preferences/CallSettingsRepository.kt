@@ -47,6 +47,16 @@ class CallSettingsRepository(
                 )
             }
 
+    /** The schedule most recently created by a quick trigger, so repeated taps do not stack calls. */
+    val quickCallId: Flow<String?> =
+        dataStore.data
+            .catch { exception -> if (exception is IOException) emit(emptyPreferences()) else throw exception }
+            .map { it[QUICK_CALL_ID_KEY] }
+
+    suspend fun setQuickCallId(scheduleId: String) {
+        dataStore.edit { it[QUICK_CALL_ID_KEY] = scheduleId }
+    }
+
     suspend fun setStyle(style: CallScreenStyle) {
         dataStore.edit { it[STYLE_KEY] = style.name }
     }
@@ -64,6 +74,7 @@ class CallSettingsRepository(
     }
 
     private companion object {
+        val QUICK_CALL_ID_KEY = stringPreferencesKey("quick_call_id")
         val STYLE_KEY = stringPreferencesKey("style")
         val FULL_SCREEN_KEY = booleanPreferencesKey("full_screen")
         val TRIGGER_CALLER_KEY = stringPreferencesKey("trigger_caller")

@@ -26,8 +26,10 @@ import java.util.UUID
 
 object ScheduledCallNotifications {
     /** Channel sound is immutable after creation, so a sound change needs a new channel ID. */
-    const val CHANNEL_ID = "scheduled_simulations_v3"
-    private const val LEGACY_CHANNEL_ID = "scheduled_simulations_v2"
+    const val CHANNEL_ID = "incoming_calls_v4"
+
+    /** Newest first; the first one found passes on what the user turned down or off. */
+    private val LEGACY_CHANNEL_IDS = listOf("scheduled_simulations_v3", "scheduled_simulations_v2")
 
     fun canPost(context: Context): Boolean {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
@@ -54,7 +56,7 @@ object ScheduledCallNotifications {
         val existing = manager.getNotificationChannel(CHANNEL_ID)
         if (existing == null) {
             manager.createNotificationChannel(
-                buildChannel(context, manager.getNotificationChannel(LEGACY_CHANNEL_ID)),
+                buildChannel(context, LEGACY_CHANNEL_IDS.firstNotNullOfOrNull(manager::getNotificationChannel)),
             )
         } else {
             // Only the label can change after creation; the user's sound settings are kept.
@@ -62,7 +64,7 @@ object ScheduledCallNotifications {
             existing.description = context.getString(R.string.schedule_notification_channel_description)
             manager.createNotificationChannel(existing)
         }
-        manager.deleteNotificationChannel(LEGACY_CHANNEL_ID)
+        LEGACY_CHANNEL_IDS.forEach(manager::deleteNotificationChannel)
     }
 
     /**
@@ -85,12 +87,8 @@ object ScheduledCallNotifications {
             importance,
         ).apply {
             description = context.getString(R.string.schedule_notification_channel_description)
-            if (legacy == null || legacy.shouldVibrate()) {
-                enableVibration(true)
-                vibrationPattern = longArrayOf(0L, 1_000L, 1_000L)
-            } else {
-                enableVibration(false)
-            }
+            // RingVibrator vibrates for the whole ring; a channel vibration would cut it short.
+            enableVibration(false)
             if (legacy != null && legacy.sound == null) {
                 setSound(null, null)
             } else {
@@ -197,6 +195,7 @@ object ScheduledCallNotifications {
         scheduleId: String,
     ) {
         if (isUuid(scheduleId)) {
+            RingVibrator.stop(context, scheduleId)
             NotificationManagerCompat.from(context).cancel(notificationId(scheduleId))
         }
     }

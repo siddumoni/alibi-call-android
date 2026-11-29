@@ -18,7 +18,7 @@
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="false"
         android:icon="@mipmap/ic_launcher"
-        android:label="@string/app_name"
+        android:label="@string/notification_app_label"
         android:networkSecurityConfig="@xml/network_security_config"
         android:supportsRtl="true"
         android:theme="@style/Theme.AlibiCall"
@@ -26,6 +26,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:label="@string/app_name"
             android:launchMode="singleTop">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -39,6 +40,35 @@
             android:launchMode="singleTask"
             android:taskAffinity="com.siddumoni.fakecall.call"
             android:theme="@style/Theme.AlibiCall.Call" />
+        <!-- Widget and app shortcut entry point. Not exported: other apps cannot start calls. -->
+        <activity
+            android:name=".trigger.QuickCallActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@style/Theme.AlibiCall.Quick" />
+        <!-- Exported as Quick Settings requires; only the system holds the binding permission. -->
+        <service
+            android:name=".trigger.QuickCallTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_notification"
+            android:label="@string/quick_trigger_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <receiver
+            android:name=".trigger.QuickCallWidgetProvider"
+            android:exported="false"
+            android:label="@string/quick_trigger_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/quick_call_widget" />
+        </receiver>
         <receiver
             android:name=".notifications.ScheduledCallAlarmReceiver"
             android:exported="false" />

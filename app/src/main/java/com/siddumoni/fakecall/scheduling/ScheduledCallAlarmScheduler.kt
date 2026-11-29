@@ -7,6 +7,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.SystemClock
+import com.siddumoni.fakecall.MainActivity
 import com.siddumoni.fakecall.notifications.ScheduledCallAlarmReceiver
 import com.siddumoni.fakecall.notifications.ScheduledCallTimeoutReceiver
 import java.util.UUID
@@ -48,9 +49,10 @@ class ScheduledCallAlarmScheduler(
         return try {
             when (call.deliveryMode) {
                 ScheduledCallDeliveryMode.EXACT ->
-                    alarmManager.setExactAndAllowWhileIdle(
-                        AlarmManager.RTC_WAKEUP,
-                        call.triggerAtEpochMillis,
+                    // An alarm-clock alarm wakes the phone from Doze exactly on time, even when
+                    // locked. Android shows its alarm icon while one is pending.
+                    alarmManager.setAlarmClock(
+                        AlarmManager.AlarmClockInfo(call.triggerAtEpochMillis, openAppIntent()),
                         pendingIntent,
                     )
                 ScheduledCallDeliveryMode.APPROXIMATE ->
@@ -93,11 +95,16 @@ class ScheduledCallAlarmScheduler(
                 System.currentTimeMillis(),
                 SystemClock.elapsedRealtime(),
             )
-        alarmManager.setAndAllowWhileIdle(
-            AlarmManager.ELAPSED_REALTIME_WAKEUP,
-            elapsedDeadline,
-            timeoutPendingIntent(scheduleId),
-        )
+        val pendingIntent = timeoutPendingIntent(scheduleId)
+        if (canScheduleExactAlarms()) {
+            try {
+                alarmManager.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, elapsedDeadline, pendingIntent)
+                return
+            } catch (_: SecurityException) {
+                // Access was revoked between the check and the call; use the inexact alarm below.
+            }
+        }
+        alarmManager.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, elapsedDeadline, pendingIntent)
     }
 
     fun cancelTimeout(scheduleId: String) {
@@ -106,6 +113,14 @@ class ScheduledCallAlarmScheduler(
         alarmManager.cancel(pendingIntent)
         pendingIntent.cancel()
     }
+
+    private fun openAppIntent(): PendingIntent =
+        PendingIntent.getActivity(
+            appContext,
+            0,
+            Intent(appContext, MainActivity::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
 
     private fun alarmPendingIntent(scheduleId: String): PendingIntent {
         val intent =
@@ -158,6 +173,6 @@ class ScheduledCallAlarmScheduler(
         const val ACTION_ALARM = "com.siddumoni.fakecall.action.SCHEDULED_CALL_ALARM"
         const val ACTION_TIMEOUT = "com.siddumoni.fakecall.action.SCHEDULED_CALL_TIMEOUT"
         const val EXTRA_SCHEDULE_ID = "com.siddumoni.fakecall.extra.SCHEDULE_ID"
-        const val RING_TIMEOUT_MILLIS = 45_000L
+        const val RING_TIMEOUT_MILLIS = 40_000L
     }
 }
