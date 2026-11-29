@@ -77,6 +77,8 @@ fun ScheduledCallsScreen(
     onClearOperationState: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // Occurrences of repeating calls are managed on their own screen.
+    val oneOff = calls.filter { it.recurrenceId == null }
     var editingId by rememberSaveable { mutableStateOf<String?>(null) }
     var creating by rememberSaveable { mutableStateOf(false) }
     val editing = calls.firstOrNull { it.id == editingId }
@@ -163,7 +165,7 @@ fun ScheduledCallsScreen(
                 )
             }
         }
-        if (calls.isEmpty()) {
+        if (oneOff.isEmpty()) {
             item {
                 Text(
                     text = stringResource(R.string.schedules_empty),
@@ -171,7 +173,7 @@ fun ScheduledCallsScreen(
                 )
             }
         } else {
-            items(calls, key = { it.id }) { call ->
+            items(oneOff, key = { it.id }) { call ->
                 ScheduledCallCard(
                     modifier = Modifier.animateItem(),
                     call = call,
@@ -471,6 +473,7 @@ private fun ScheduleEditorDialog(
                                     callerPresetId = selectedCaller.id,
                                     triggerAtEpochMillis = timestamp,
                                     deliveryMode = selectedMode,
+                                    scenarioId = existing?.scenarioId,
                                 ),
                             )
                         }
@@ -513,7 +516,7 @@ private fun DeliveryModeOption(
 }
 
 @Composable
-private fun PermissionNotice(
+internal fun PermissionNotice(
     message: String,
     actionLabel: String,
     onAction: () -> Unit,

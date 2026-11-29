@@ -11,9 +11,11 @@
 ## Features
 - Any caller name, with an optional number label
 - Ring after 1 second (default) to 120 minutes, or at a date and time you pick
+- Repeating calls on chosen weekdays
+- Call scenarios: who rings, when, for how long, and a reminder afterwards
 - Start a call without opening the app
 - Four call screen designs with working in-call buttons and timer
-- Rings and vibrates for 40 seconds, also when the phone is locked
+- Rings and vibrates for 30 seconds (a scenario can set 5–60), also when the phone is locked
 - Light, dark and pure black themes
 - No ads, accounts or tracking
 
@@ -22,7 +24,7 @@ You need Android 15 or later.
 
 1. Install the app. APK files are on the [Releases](https://github.com/siddumoni/fake-call-android/releases) page.
 2. Open it and allow **notifications**.
-3. Allow **Alarms & reminders** when asked. Android lists the app as **Call** in settings.
+3. Allow **Alarms & reminders** when asked.
 4. Add a caller under **Caller profiles**.
 5. Under **Call screen and quick call**, choose the caller, delay and screen design.
 
@@ -37,6 +39,26 @@ You need Android 15 or later.
 | Later | **Scheduled simulations** → pick a date and time |
 
 The Quick Settings and home screen buttons use your saved caller and delay.
+
+## Repeating calls
+Open **Repeating calls**, add one, then pick the days, the time and a caller or scenario. Examples: every weekday at 5:30 PM, or Monday, Wednesday and Friday at 8 AM.
+
+- **Switch** pauses it. **Skip next** skips one call. **Edit** and **Delete** change or remove it.
+- It rings at your phone's local time, also after a restart, a time-zone change or a daylight-saving change.
+- A call that could not ring on time (for example, the phone was off) is skipped and shown as **Last missed**.
+
+## Call scenarios
+Open **Call scenarios** and add one, then tap **Start** whenever you need it.
+
+| Setting | Example: "Meeting" |
+|---|---|
+| Caller | Manager |
+| Delay | 10 minutes |
+| Ring for | 20 seconds |
+| End answered call after | 60 seconds (0 = you hang up) |
+| Reminder after the call | Optional, with your own text |
+
+The reminder follows a call you answered, declined or missed.
 
 ## During a call
 
@@ -62,7 +84,7 @@ These designs are inspired by common phone layouts and differ in details. AlibiC
 
 | Problem | Fix |
 |---|---|
-| The call is late | Allow Alarms & reminders, and set the app (**Call**) to not be battery optimised |
+| The call is late | Allow Alarms & reminders, and set the app to not be battery optimised |
 | No call appears | Allow notifications for the app |
 | No sound or vibration | Check silent mode and Do Not Disturb |
 | A quick button does nothing | Add a caller first, and check both permissions |

@@ -8,7 +8,7 @@ AlibiCall simulates an incoming call on your own phone. It does not collect, sen
 
 ## What stays on your phone
 - Caller names and number labels you type.
-- Your scheduled calls and app settings.
+- Your scheduled and repeating calls, scenarios, reminder text and app settings.
 
 This information is kept in the app's private storage. It never leaves your phone: the app has no internet permission, no accounts, no ads, no analytics and no crash reporting. Android backup is turned off for the app.
 

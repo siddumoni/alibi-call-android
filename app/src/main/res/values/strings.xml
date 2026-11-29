@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">AlibiCall</string>
-    <!-- Android shows the application label in notification headers; the launcher uses app_name. -->
-    <string name="notification_app_label">Call</string>
     <string name="quick_trigger_label">Call</string>
     <string name="quick_trigger_description">One tap starts a call after your saved delay.</string>
     <string name="shortcut_call_10_seconds">Call in 10 sec</string>
@@ -159,9 +157,58 @@
     <string name="about_title">About</string>
     <string name="about_version">Version %1$s</string>
     <string name="about_privacy_title">Privacy policy</string>
-    <string name="about_privacy_body">This app collects no personal data and has no internet permission, ads or analytics. Caller names, number labels, schedules and settings stay in the app\'s private storage on this phone and are never sent anywhere. Backup is turned off. Uninstalling the app or clearing its storage deletes everything. Questions: github.com/siddumoni/fake-call-android/issues</string>
+    <string name="about_privacy_body">This app collects no personal data and has no internet permission, ads or analytics. Caller names, number labels, scenarios, reminder notes, schedules and settings stay in the app\'s private storage on this phone and are never sent anywhere. Backup is turned off. Uninstalling the app or clearing its storage deletes everything. Questions: github.com/siddumoni/fake-call-android/issues</string>
     <string name="about_use_title">Use it responsibly</string>
     <string name="about_use_body">Calls are simulated on this phone only. Nobody is dialled. Do not use the app to impersonate real people, organisations or emergency services, or to mislead others to their harm. The app is not affiliated with or endorsed by any phone maker or Google.</string>
     <string name="about_license_title">License</string>
     <string name="about_license_body">MIT License. Copyright (c) 2026 siddumoni. Free to use, copy and change, provided without warranty. Libraries from the Android Open Source Project and JetBrains are used under the Apache License 2.0.</string>
+    <string name="scenarios_title">Call scenarios</string>
+    <string name="scenarios_home_description">Save a ready-made call: who rings, when, for how long, and a reminder afterwards.</string>
+    <string name="scenarios_open">Manage scenarios</string>
+    <string name="scenarios_description">A scenario saves a whole simulated call so you can start it with one tap.</string>
+    <string name="scenarios_empty">No scenarios yet. For example: “Escape dinner”, from Mom, after 5 minutes.</string>
+    <string name="scenario_add">New scenario</string>
+    <string name="scenario_edit">Edit scenario</string>
+    <string name="scenario_start">Start</string>
+    <string name="scenario_started">Scenario started. The call will ring after its delay.</string>
+    <string name="scenario_name">Scenario name</string>
+    <string name="scenario_delay_minutes">Delay: minutes</string>
+    <string name="scenario_delay_seconds">Delay: seconds</string>
+    <string name="scenario_ring">Ring for (5–60 seconds)</string>
+    <string name="scenario_talk">End answered call after (seconds, 0 = never)</string>
+    <string name="scenario_follow_up">Reminder after the call (minutes, 0 = none)</string>
+    <string name="scenario_note">Reminder text (optional)</string>
+    <string name="scenario_invalid">Enter a name and a caller. Delay: 1 second to 120 minutes. Ring: 5–60 seconds. Call length: 0 or 5–3600 seconds. Reminder: up to 1440 minutes.</string>
+    <string name="scenario_delete_title">Delete scenario?</string>
+    <string name="scenario_delete_message">Calls already waiting or repeating keep their time and caller, with standard ringing.</string>
+    <string name="scenario_summary_delay">after %1$s</string>
+    <string name="scenario_summary_ring">rings %1$s</string>
+    <string name="scenario_summary_talk">ends after %1$s</string>
+    <string name="scenario_summary_talk_open">you hang up</string>
+    <string name="scenario_summary_follow_up">reminder %1$s later</string>
+    <string name="repeating_title">Repeating calls</string>
+    <string name="repeating_home_description">Ring on chosen weekdays at a set time.</string>
+    <string name="repeating_open">Manage repeating calls</string>
+    <string name="repeating_description">Repeating calls ring at your phone’s local time, also after a restart or a time-zone change. A call that could not ring on time is skipped, not rung late.</string>
+    <string name="repeating_empty">No repeating calls yet. For example: every weekday at 5:30 PM.</string>
+    <string name="repeating_add">New repeating call</string>
+    <string name="repeating_edit">Edit repeating call</string>
+    <string name="repeating_days">Repeat on</string>
+    <string name="repeating_every_day">Every day</string>
+    <string name="repeating_every_weekday">Every weekday</string>
+    <string name="repeating_no_scenario">No scenario</string>
+    <string name="repeating_invalid">Choose at least one day and a caller.</string>
+    <string name="repeating_next">Next: %1$s</string>
+    <string name="repeating_paused">Paused</string>
+    <string name="repeating_missed">Last missed: %1$s</string>
+    <string name="repeating_skip">Skip next</string>
+    <string name="repeating_delete_title">Delete repeating call?</string>
+    <string name="repeating_delete_message">It stops repeating and its waiting call is cancelled.</string>
+    <string name="routine_exact_required">Allow Alarms &amp; reminders so these calls ring on time.</string>
+    <string name="routine_failed">That could not be saved or started. Please try again.</string>
+    <string name="duration_seconds">%1$d s</string>
+    <string name="duration_minutes">%1$d min</string>
+    <string name="duration_minutes_seconds">%1$d min %2$d s</string>
+    <string name="follow_up_channel">Reminders after calls</string>
+    <string name="follow_up_default_note">Reminder after your call.</string>
 </resources>

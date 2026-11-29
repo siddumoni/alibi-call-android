@@ -21,7 +21,9 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
 import com.siddumoni.fakecall.data.preferences.CallSettingsRepository
 import com.siddumoni.fakecall.data.preferences.CallerPresetRepository
+import com.siddumoni.fakecall.data.preferences.RoutineRepository
 import com.siddumoni.fakecall.data.preferences.ScheduledCallRepository
+import com.siddumoni.fakecall.notifications.CallCompletion
 import com.siddumoni.fakecall.notifications.ScheduledCallLink
 import com.siddumoni.fakecall.notifications.ScheduledCallNotifications
 import com.siddumoni.fakecall.scheduling.ScheduledCallAction
@@ -45,6 +47,8 @@ private data class CallDetails(
     val scheduleId: String?,
     val name: String,
     val number: String,
+    /** Zero keeps an answered call going until the user ends it. */
+    val talkSeconds: Int = 0,
 )
 
 /**
@@ -58,6 +62,7 @@ class CallActivity : ComponentActivity() {
     private var speakerOn = false
     private var loadJob: Job? = null
     private var closeJob: Job? = null
+    private var autoEndJob: Job? = null
     private var proximityLock: PowerManager.WakeLock? = null
     private var toneGenerator: ToneGenerator? = null
 
@@ -180,7 +185,8 @@ class CallActivity : ComponentActivity() {
             // Switching calls must not leave the previous one answered forever.
             if (previous != null && phase == CallPhase.ACTIVE) persist(previous, ScheduledCallAction.END)
             val initial = if (call.state == ScheduledCallState.IN_CALL) CallPhase.ACTIVE else CallPhase.INCOMING
-            resetFor(CallDetails(call.id, caller.displayName, caller.numberLabel), initial)
+            val talkSeconds = RoutineRepository(applicationContext).scenario(call.scenarioId)?.talkSeconds ?: 0
+            resetFor(CallDetails(call.id, caller.displayName, caller.numberLabel, talkSeconds), initial)
         }
         if (link.answer && phase == CallPhase.INCOMING) answer()
     }
@@ -196,6 +202,7 @@ class CallActivity : ComponentActivity() {
         initial: CallPhase,
     ) {
         closeJob?.cancel()
+        autoEndJob?.cancel()
         speakerOn = false
         connectedAt = null
         details = next
@@ -257,7 +264,7 @@ class CallActivity : ComponentActivity() {
     ) {
         val appContext = applicationContext
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
-            ScheduledCallRepository(appContext).transition(id, action)
+            CallCompletion.finish(appContext, id, action)
             ScheduledCallAlarmScheduler(appContext).cancelTimeout(id)
             ScheduledCallNotifications.cancel(appContext, id)
         }
@@ -268,10 +275,25 @@ class CallActivity : ComponentActivity() {
         phase = CallPhase.ACTIVE
         CallSession.activeCallId = details?.scheduleId
         updateProximityLock()
+        scheduleAutoEnd()
+    }
+
+    /** A scenario with a fixed length hangs up by itself. */
+    private fun scheduleAutoEnd() {
+        autoEndJob?.cancel()
+        val talkMillis = (details?.talkSeconds ?: 0) * 1_000L
+        val startedAt = connectedAt
+        if (details?.scheduleId == null || talkMillis <= 0L || startedAt == null) return
+        autoEndJob =
+            lifecycleScope.launch {
+                delay((startedAt + talkMillis - SystemClock.elapsedRealtime()).coerceAtLeast(0L))
+                hangUp()
+            }
     }
 
     private fun showEnded() {
         if (phase == CallPhase.ENDED) return
+        autoEndJob?.cancel()
         phase = CallPhase.ENDED
         CallSession.activeCallId = null
         releaseProximityLock()

@@ -4,7 +4,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.SystemClock
-import com.siddumoni.fakecall.data.preferences.ScheduledCallRepository
 import com.siddumoni.fakecall.scheduling.ScheduledCallAction
 import com.siddumoni.fakecall.scheduling.ScheduledCallAlarmScheduler
 import kotlinx.coroutines.CoroutineScope
@@ -54,7 +53,7 @@ class ScheduledCallTimeoutReceiver : BroadcastReceiver() {
         val appContext = context.applicationContext
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
-                ScheduledCallRepository(appContext).transition(id, ScheduledCallAction.TIMEOUT)
+                CallCompletion.finish(appContext, id, ScheduledCallAction.TIMEOUT)
                 ScheduledCallNotifications.cancel(appContext, id)
             } finally {
                 pendingResult.finish()
@@ -82,7 +81,7 @@ class ScheduledCallDismissReceiver : BroadcastReceiver() {
         val appContext = context.applicationContext
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
-                ScheduledCallRepository(appContext).transition(id, action)
+                CallCompletion.finish(appContext, id, action)
                 ScheduledCallAlarmScheduler(appContext).cancelTimeout(id)
                 ScheduledCallNotifications.cancel(appContext, id)
             } finally {

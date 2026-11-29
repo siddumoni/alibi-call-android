@@ -26,6 +26,7 @@ class ScheduleReconciler(
 ) {
     private val appContext = context.applicationContext
     private val repository = ScheduledCallRepository(appContext)
+    private val recurrences = RecurrenceCoordinator(appContext, scheduler, nowEpochMillis)
 
     suspend fun reconcile(
         notificationsAllowed: Boolean,
@@ -41,7 +42,10 @@ class ScheduleReconciler(
                     ScheduleRecoveryPolicy.expiryActionFor(call, now)
                 }
             if (closingAction != null) {
-                repository.transition(call.id, closingAction)
+                // A waiting call that is now overdue never rang: it is missed, not rung late.
+                if (repository.transition(call.id, closingAction) && call.state == ScheduledCallState.SCHEDULED) {
+                    recurrences.markHandled(call, missed = true)
+                }
                 scheduler.cancel(call.id)
                 ScheduledCallNotifications.cancel(appContext, call.id)
                 return@forEach
@@ -66,6 +70,10 @@ class ScheduleReconciler(
             if (scheduler.schedule(alarmCall) == ScheduleAlarmResult.EXACT_ALARM_PERMISSION_REQUIRED) {
                 result = ReconcileResult.EXACT_ALARM_PERMISSION_REQUIRED
             }
+        }
+        val repeats = recurrences.sync(scheduleAlarms = notificationsAllowed)
+        if (repeats == ScheduleAlarmResult.EXACT_ALARM_PERMISSION_REQUIRED && result == ReconcileResult.COMPLETE) {
+            result = ReconcileResult.EXACT_ALARM_PERMISSION_REQUIRED
         }
         return result
     }

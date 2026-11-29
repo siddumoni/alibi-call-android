@@ -111,6 +111,7 @@ object ScheduledCallNotifications {
         call: ScheduledCall,
         caller: CallerPreset,
         fullScreen: Boolean = false,
+        ringMillis: Long = ScheduledCallAlarmScheduler.RING_TIMEOUT_MILLIS,
     ): Boolean {
         ensureChannel(context)
         if (!canPost(context)) return false
@@ -125,7 +126,7 @@ object ScheduledCallNotifications {
                 context,
                 call.id,
                 "removed",
-                ringDeadline = SystemClock.elapsedRealtime() + ScheduledCallAlarmScheduler.RING_TIMEOUT_MILLIS,
+                ringDeadline = SystemClock.elapsedRealtime() + ringMillis,
             )
 
         val builder =
@@ -142,7 +143,7 @@ object ScheduledCallNotifications {
                 .setAutoCancel(false)
                 .setOngoing(false)
                 .setOnlyAlertOnce(false)
-                .setTimeoutAfter(ScheduledCallAlarmScheduler.RING_TIMEOUT_MILLIS)
+                .setTimeoutAfter(ringMillis)
                 .setDeleteIntent(removedIntent)
         if (fullScreen && canUseFullScreen(context)) {
             // Android only accepts the system call style together with a full-screen intent.
