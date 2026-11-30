@@ -13,7 +13,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import com.siddumoni.fakecall.callers.CallerPreset
 import com.siddumoni.fakecall.routines.CallScenario
 import com.siddumoni.fakecall.routines.RecurringCall
-import com.siddumoni.fakecall.ui.Routines
 import com.siddumoni.fakecall.scheduling.ScheduledCall
 import com.siddumoni.fakecall.scheduling.ScheduledCallDeliveryMode
 import com.siddumoni.fakecall.settings.CallScreenStyle
@@ -23,6 +22,7 @@ import com.siddumoni.fakecall.settings.ThemeSettings
 import com.siddumoni.fakecall.ui.AlibiCallApp
 import com.siddumoni.fakecall.ui.AppScreen
 import com.siddumoni.fakecall.ui.CallAccess
+import com.siddumoni.fakecall.ui.Routines
 import com.siddumoni.fakecall.ui.call.CallPhase
 import com.siddumoni.fakecall.ui.call.CallScreen
 import com.siddumoni.fakecall.ui.theme.AlibiCallTheme
