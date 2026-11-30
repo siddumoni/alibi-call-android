@@ -26,7 +26,7 @@ The goal is a call that looks natural to someone nearby, so the user can leave a
 
 By default the call is a notification with Answer and Decline. If the user opts in and Android allows it, it uses the system call style with a full-screen intent, which opens the call screen when the phone is locked or idle; while the phone is in use Android shows a heads-up notification.
 
-`CallActivity` renders two styles drawn from scratch, with no maker logos: Google Phone (swipe to answer or decline; ends are also tappable) and OnePlus dialer (two buttons). They are approximations and are not verified against a physical device. Mute, Speaker and Hold change on-screen state only; the keypad plays tones; Add call and Video call are shown disabled; the proximity sensor turns the screen off; Back does not hang up; volume keys silence ringing.
+`CallActivity` renders four styles drawn from scratch, with no maker logos, shown to users as Style 1–4. Internally they follow the layouts of Google Phone (1), OnePlus (2), Samsung (3) and Redmi (4) phones. They are approximations and are not verified against a physical device. Mute, Speaker and Hold change on-screen state only; the keypad plays tones; Add call and Video call are shown disabled; the proximity sensor turns the screen off; Back does not hang up; volume keys silence ringing.
 
 ### In-app quick call
 

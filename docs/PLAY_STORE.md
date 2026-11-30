@@ -9,7 +9,6 @@ Google does not guarantee approval, and these parts of the current design may be
 | Risk | Related rule | If rejected |
 |---|---|---|
 | Call screens look like a real call and carry no simulation label | Deceptive behaviour: apps must not mimic functionality of the system or other apps. A "prank" or "fake" description does not exempt an app | Add a visible marker, or explain the user-initiated purpose in an appeal |
-| Style names mention Google, OnePlus, Samsung and Redmi | Impersonation and intellectual property | Rename to neutral names such as "Style 1" to "Style 4" |
 | Full-screen intent permission | Auto-granted only to alarm and calling apps | The user grants it from Call settings (already supported) |
 
 Keep brand names out of the store title, description and graphics. The listing must say clearly that calls are simulated.

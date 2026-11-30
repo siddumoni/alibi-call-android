@@ -141,11 +141,11 @@
     <string name="quick_call_notifications_required">Notifications are required to schedule a simulated call.</string>
     <string name="quick_call_start_failed">The simulated call could not be scheduled. Please try again.</string>
     <string name="call_style_heading">Call screen style</string>
-    <string name="call_style_description">Pick the one closest to the Phone app on your phone, then preview it. These are inspired designs and differ in details. Not affiliated with or endorsed by Google, OnePlus, Samsung or Xiaomi.</string>
-    <string name="call_style_google">Google dialer (default on many OnePlus phones)</string>
-    <string name="call_style_oneplus">OnePlus dialer</string>
-    <string name="call_style_samsung">Samsung style</string>
-    <string name="call_style_redmi">Redmi style</string>
+    <string name="call_style_description">Pick the one closest to the Phone app on your phone, then preview it. These are inspired designs and differ in details. Not affiliated with or endorsed by Google or any phone maker.</string>
+    <string name="call_style_google">Style 1</string>
+    <string name="call_style_oneplus">Style 2</string>
+    <string name="call_style_samsung">Style 3</string>
+    <string name="call_style_redmi">Style 4</string>
     <string name="call_swipe_up">Swipe up</string>
     <string name="call_style_preview">Preview call screen</string>
     <string name="call_full_screen_heading">Locked screen</string>

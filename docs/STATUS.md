@@ -29,7 +29,7 @@ Last updated: 2026-11-29
 
 ### Call screens and in-app quick call
 
-- Google Phone and OnePlus dialer style call screens, opt-in full-screen call, and an explicit in-app quick-call action with a configurable caller and delay. Emulator-tested; physical-device delivery timing is not yet verified.
+- Four call screen styles (Style 1–4), opt-in full-screen call, and an explicit in-app quick-call action with a configurable caller and delay. Emulator-tested; physical-device delivery timing is not yet verified.
 - Caller/schedule editor input state retained across rotation/theme changes; caller editor scrolls.
 
 ### Schedule lifecycle and delivery

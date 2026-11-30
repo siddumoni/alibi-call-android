@@ -42,7 +42,7 @@ class CallSettingsScreenTest {
             )
         }
 
-        composeRule.onNodeWithText("OnePlus dialer").performScrollTo().performClick()
+        composeRule.onNodeWithText("Style 2").performScrollTo().performClick()
         composeRule.onNodeWithText("Full-screen incoming call").performScrollTo().performClick()
         composeRule.onNodeWithText("Schedule simulated call").performScrollTo().performClick()
         composeRule.onNodeWithText("Ben").performScrollTo().performClick()
