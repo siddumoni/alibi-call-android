@@ -173,6 +173,6 @@ class ScheduledCallAlarmScheduler(
         const val ACTION_ALARM = "com.siddumoni.fakecall.action.SCHEDULED_CALL_ALARM"
         const val ACTION_TIMEOUT = "com.siddumoni.fakecall.action.SCHEDULED_CALL_TIMEOUT"
         const val EXTRA_SCHEDULE_ID = "com.siddumoni.fakecall.extra.SCHEDULE_ID"
-        const val RING_TIMEOUT_MILLIS = 40_000L
+        const val RING_TIMEOUT_MILLIS = 30_000L
     }
 }

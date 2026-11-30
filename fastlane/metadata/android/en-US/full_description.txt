@@ -6,6 +6,8 @@ HOW IT WORKS
 • Add a caller with any name and an optional number label
 • Start a call after 1 second to 120 minutes, or pick a date and time
 • Answer or decline, with in-call buttons and a call timer
+• Repeat calls on chosen weekdays
+• Save scenarios with ring time, call length and a reminder
 
 START IT QUICKLY
 • Quick Settings button
@@ -15,7 +17,7 @@ START IT QUICKLY
 MAKE IT FIT YOUR PHONE
 • Four call screen designs
 • Optional full-screen incoming call on the lock screen
-• Your ringtone, with vibration for the 40-second ring
+• Your ringtone, with vibration while it rings
 • Light, dark and pure black themes
 
 PRIVATE BY DESIGN
@@ -24,7 +26,6 @@ No internet permission, no accounts, no ads and no tracking. Everything stays on
 GOOD TO KNOW
 • Requires Android 15 or later
 • Allow notifications and Alarms & reminders so calls ring on time
-• Notifications from this app are labelled "Call"
 • Do not use it to impersonate real people, organisations or emergency services
 
 Not affiliated with or endorsed by Google or any phone maker.

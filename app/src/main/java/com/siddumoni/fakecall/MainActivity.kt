@@ -31,6 +31,7 @@ import com.siddumoni.fakecall.call.CallActivity
 import com.siddumoni.fakecall.callers.CallerPresetsViewModel
 import com.siddumoni.fakecall.notifications.ScheduledCallNotifications
 import com.siddumoni.fakecall.onboarding.OnboardingViewModel
+import com.siddumoni.fakecall.routines.RoutinesViewModel
 import com.siddumoni.fakecall.scheduling.ScheduledCallsViewModel
 import com.siddumoni.fakecall.settings.CallSettingsViewModel
 import com.siddumoni.fakecall.settings.ThemeSettingsViewModel
@@ -44,6 +45,7 @@ import com.siddumoni.fakecall.ui.AppScreen
 import com.siddumoni.fakecall.ui.CallAccess
 import com.siddumoni.fakecall.ui.CallSettingsActions
 import com.siddumoni.fakecall.ui.QuickSetup
+import com.siddumoni.fakecall.ui.Routines
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -52,6 +54,7 @@ class MainActivity : ComponentActivity() {
     private val onboardingViewModel: OnboardingViewModel by viewModels()
     private val scheduledCallsViewModel: ScheduledCallsViewModel by viewModels()
     private val callSettingsViewModel: CallSettingsViewModel by viewModels()
+    private val routinesViewModel: RoutinesViewModel by viewModels()
     private var notificationsAllowed by mutableStateOf(false)
     private var exactAlarmAllowed by mutableStateOf(false)
     private var quickCallSubmissionInProgress = false
@@ -101,6 +104,10 @@ class MainActivity : ComponentActivity() {
             val scheduleOperationState by scheduledCallsViewModel.operationState.collectAsState()
             val callSettings by callSettingsViewModel.settings.collectAsState()
             val callSettingsSaveFailed by callSettingsViewModel.saveFailed.collectAsState()
+
+            val scenarios by routinesViewModel.scenarios.collectAsState()
+            val repeating by routinesViewModel.recurring.collectAsState()
+            val routineMessage by routinesViewModel.message.collectAsState()
 
             LaunchedEffect(onboardingCompleted) {
                 if (onboardingCompleted && currentScreen == AppScreen.ONBOARDING) {
@@ -165,6 +172,23 @@ class MainActivity : ComponentActivity() {
                         onAddTile = ::addQuickSettingsTile,
                         onOpenBatterySettings = ::openBatterySettings,
                     ),
+                routines =
+                    Routines(
+                        scenarios = scenarios,
+                        repeating = repeating,
+                        message = routineMessage,
+                        onOpenScenarios = { openRoutines(AppScreen.SCENARIOS) },
+                        onOpenRepeating = { openRoutines(AppScreen.REPEATING) },
+                        onSaveScenario = { routinesViewModel.saveScenario(it) },
+                        onDeleteScenario = { routinesViewModel.deleteScenario(it) },
+                        onStartScenario = { routinesViewModel.startScenario(it) },
+                        onSaveRepeating = { routinesViewModel.saveRecurring(it) },
+                        onRepeatingEnabledChanged = { id, enabled ->
+                            routinesViewModel.setRecurringEnabled(id, enabled)
+                        },
+                        onSkipNext = { routinesViewModel.skipNext(it) },
+                        onDeleteRepeating = { routinesViewModel.deleteRecurring(it) },
+                    ),
             )
         }
     }
@@ -224,6 +248,11 @@ class MainActivity : ComponentActivity() {
                     .putExtra(Settings.EXTRA_APP_PACKAGE, packageName),
             )
         }
+    }
+
+    private fun openRoutines(screen: AppScreen) {
+        routinesViewModel.clearMessage()
+        currentScreen = screen
     }
 
     private fun previewCall(callerId: String) {

@@ -8,15 +8,15 @@ import org.junit.Test
 
 class RingPatternTest {
     @Test
-    fun aCallRingsForFortySeconds() {
-        assertEquals(40_000L, ScheduledCallAlarmScheduler.RING_TIMEOUT_MILLIS)
+    fun aCallRingsForThirtySeconds() {
+        assertEquals(30_000L, ScheduledCallAlarmScheduler.RING_TIMEOUT_MILLIS)
     }
 
     @Test
     fun vibrationCoversTheWholeRingAndThenEnds() {
         val timings = RingVibrator.timings(ScheduledCallAlarmScheduler.RING_TIMEOUT_MILLIS)
 
-        assertEquals(40_000L, timings.sum())
+        assertEquals(30_000L, timings.sum())
         // Starts at once, then alternates pulses and pauses with no long gap.
         assertArrayEquals(longArrayOf(0L, 1_000L, 800L, 1_000L), timings.copyOf(4))
         assertEquals(1_000L, timings.max())

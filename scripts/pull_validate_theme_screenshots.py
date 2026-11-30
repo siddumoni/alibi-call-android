@@ -36,6 +36,17 @@ def pull_screenshot(name: str, destination: Path) -> None:
     subprocess.run(screenshot_pull_command(name, destination), check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
 
 
+def device_listing() -> str:
+    """Describe what is on the device, to explain an invalid screenshot."""
+    result = subprocess.run(
+        ["adb", "shell", "ls", "-la", "/sdcard/Pictures/AlibiCall"],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    return result.stdout + result.stderr
+
+
 def png_dimensions(data: bytes) -> tuple[int, int]:
     if len(data) < 24 or data[:8] != PNG_SIGNATURE or data[12:16] != b"IHDR":
         raise ValueError("file does not have a valid PNG signature and IHDR")
@@ -58,7 +69,11 @@ def pull_and_validate(output: Path) -> list[dict[str, object]]:
     for name in SCREENSHOT_NAMES:
         destination = output / name
         pull_screenshot(name, destination)
-        width, height = validate_png(destination)
+        try:
+            width, height = validate_png(destination)
+        except ValueError as error:
+            head = destination.read_bytes()[:96]
+            raise ValueError(f"{name}: {error}; content starts {head!r}\n{device_listing()}") from error
         report.append({"file": name, "width": width, "height": height, "bytes": destination.stat().st_size})
     return report
 

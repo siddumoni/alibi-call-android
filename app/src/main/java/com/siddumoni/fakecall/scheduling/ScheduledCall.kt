@@ -22,6 +22,10 @@ data class ScheduledCall(
     val triggerAtEpochMillis: Long,
     val state: ScheduledCallState = ScheduledCallState.SCHEDULED,
     val deliveryMode: ScheduledCallDeliveryMode = ScheduledCallDeliveryMode.APPROXIMATE,
+    /** The scenario that shapes this call, if any. */
+    val scenarioId: String? = null,
+    /** The repeating call this is one occurrence of, if any. */
+    val recurrenceId: String? = null,
 )
 
 enum class ScheduleValidationError {

@@ -50,6 +50,9 @@ import androidx.compose.ui.unit.dp
 import com.siddumoni.fakecall.R
 import com.siddumoni.fakecall.callers.CallerPreset
 import com.siddumoni.fakecall.callers.CallerPresetValidationError
+import com.siddumoni.fakecall.routines.CallScenario
+import com.siddumoni.fakecall.routines.RecurringCall
+import com.siddumoni.fakecall.routines.RoutineMessage
 import com.siddumoni.fakecall.settings.CallScreenStyle
 import com.siddumoni.fakecall.settings.CallSettings
 import com.siddumoni.fakecall.settings.ThemeAppearance
@@ -64,6 +67,8 @@ enum class AppScreen {
     SCHEDULES,
     CALL_SETTINGS,
     ABOUT,
+    SCENARIOS,
+    REPEATING,
 }
 
 data class CallSettingsActions(
@@ -82,6 +87,22 @@ data class QuickSetup(
     val onAddWidget: () -> Unit = {},
     val onAddTile: () -> Unit = {},
     val onOpenBatterySettings: () -> Unit = {},
+)
+
+/** What the scenario and repeating-call screens show and can do. */
+data class Routines(
+    val scenarios: List<CallScenario> = emptyList(),
+    val repeating: List<RecurringCall> = emptyList(),
+    val message: RoutineMessage = RoutineMessage.NONE,
+    val onOpenScenarios: () -> Unit = {},
+    val onOpenRepeating: () -> Unit = {},
+    val onSaveScenario: (CallScenario) -> Unit = {},
+    val onDeleteScenario: (String) -> Unit = {},
+    val onStartScenario: (String) -> Unit = {},
+    val onSaveRepeating: (RecurringCall) -> Unit = {},
+    val onRepeatingEnabledChanged: (String, Boolean) -> Unit = { _, _ -> },
+    val onSkipNext: (String) -> Unit = {},
+    val onDeleteRepeating: (String) -> Unit = {},
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -123,6 +144,7 @@ fun AlibiCallApp(
     onClearScheduleOperation: () -> Unit = {},
     quickSetup: QuickSetup = QuickSetup(),
     onOpenAbout: () -> Unit = {},
+    routines: Routines = Routines(),
 ) {
     AlibiCallTheme(settings = settings) {
         Surface(
@@ -151,6 +173,8 @@ fun AlibiCallApp(
                                                 AppScreen.CALLER_PRESETS -> R.string.caller_presets_title
                                                 AppScreen.CALL_SETTINGS -> R.string.call_settings_title
                                                 AppScreen.ABOUT -> R.string.about_title
+                                                AppScreen.SCENARIOS -> R.string.scenarios_title
+                                                AppScreen.REPEATING -> R.string.repeating_title
                                                 else -> R.string.schedules_title
                                             },
                                         ),
@@ -182,6 +206,38 @@ fun AlibiCallApp(
                                 quickSetup = quickSetup,
                                 onRequestExactAlarms = onRequestExactAlarmPermission,
                                 onOpenAbout = onOpenAbout,
+                                onOpenScenarios = routines.onOpenScenarios,
+                                onOpenRepeating = routines.onOpenRepeating,
+                            )
+                        AppScreen.SCENARIOS ->
+                            ScenariosScreen(
+                                modifier = Modifier.padding(innerPadding),
+                                scenarios = routines.scenarios,
+                                callers = callerPresets,
+                                message = routines.message,
+                                notificationsAllowed = notificationsAllowed,
+                                exactAlarmAllowed = exactAlarmAllowed,
+                                onSave = routines.onSaveScenario,
+                                onDelete = routines.onDeleteScenario,
+                                onStart = routines.onStartScenario,
+                                onRequestNotifications = onRequestNotificationPermission,
+                                onRequestExactAlarms = onRequestExactAlarmPermission,
+                            )
+                        AppScreen.REPEATING ->
+                            RepeatingCallsScreen(
+                                modifier = Modifier.padding(innerPadding),
+                                repeating = routines.repeating,
+                                scenarios = routines.scenarios,
+                                callers = callerPresets,
+                                message = routines.message,
+                                notificationsAllowed = notificationsAllowed,
+                                exactAlarmAllowed = exactAlarmAllowed,
+                                onSave = routines.onSaveRepeating,
+                                onEnabledChanged = routines.onRepeatingEnabledChanged,
+                                onSkipNext = routines.onSkipNext,
+                                onDelete = routines.onDeleteRepeating,
+                                onRequestNotifications = onRequestNotificationPermission,
+                                onRequestExactAlarms = onRequestExactAlarmPermission,
                             )
                         AppScreen.ABOUT -> AboutScreen(modifier = Modifier.padding(innerPadding))
                         AppScreen.SCHEDULES ->
@@ -343,6 +399,8 @@ private fun HomeScreen(
     quickSetup: QuickSetup,
     onRequestExactAlarms: () -> Unit,
     onOpenAbout: () -> Unit,
+    onOpenScenarios: () -> Unit,
+    onOpenRepeating: () -> Unit,
 ) {
     Column(
         modifier =
@@ -402,6 +460,22 @@ private fun HomeScreen(
                 TextButton(onClick = onOpenSchedules) {
                     Text(stringResource(R.string.schedules_open))
                 }
+            }
+        }
+        HomeCard(
+            title = stringResource(R.string.scenarios_title),
+            description = stringResource(R.string.scenarios_home_description),
+        ) {
+            TextButton(onClick = onOpenScenarios, modifier = Modifier.testTag("home-scenarios")) {
+                Text(stringResource(R.string.scenarios_open))
+            }
+        }
+        HomeCard(
+            title = stringResource(R.string.repeating_title),
+            description = stringResource(R.string.repeating_home_description),
+        ) {
+            TextButton(onClick = onOpenRepeating, modifier = Modifier.testTag("home-repeating")) {
+                Text(stringResource(R.string.repeating_open))
             }
         }
         Card(modifier = Modifier.fillMaxWidth()) {

@@ -29,6 +29,7 @@ class ScheduleRestoreReceiver : BroadcastReceiver() {
                     notificationsAllowed = ScheduledCallNotifications.canPost(appContext),
                     afterReboot = action == Intent.ACTION_BOOT_COMPLETED,
                 )
+                FollowUpReminders.restore(appContext)
             } catch (exception: Exception) {
                 if (exception is CancellationException) throw exception
                 // The next foreground reconciliation retries. No record details are logged.
