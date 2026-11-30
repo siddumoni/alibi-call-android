@@ -11,6 +11,8 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import com.siddumoni.fakecall.callers.CallerPreset
+import com.siddumoni.fakecall.routines.CallScenario
+import com.siddumoni.fakecall.routines.RecurringCall
 import com.siddumoni.fakecall.scheduling.ScheduledCall
 import com.siddumoni.fakecall.scheduling.ScheduledCallDeliveryMode
 import com.siddumoni.fakecall.settings.CallScreenStyle
@@ -20,11 +22,14 @@ import com.siddumoni.fakecall.settings.ThemeSettings
 import com.siddumoni.fakecall.ui.AlibiCallApp
 import com.siddumoni.fakecall.ui.AppScreen
 import com.siddumoni.fakecall.ui.CallAccess
+import com.siddumoni.fakecall.ui.Routines
 import com.siddumoni.fakecall.ui.call.CallPhase
 import com.siddumoni.fakecall.ui.call.CallScreen
 import com.siddumoni.fakecall.ui.theme.AlibiCallTheme
 import org.junit.Rule
 import org.junit.Test
+import java.time.DayOfWeek
+import java.time.LocalTime
 
 /** Exports the pictures used by the README and the store listing, with made-up sample data. */
 class StoreScreenshotTest {
@@ -32,6 +37,44 @@ class StoreScreenshotTest {
     val composeRule = createComposeRule()
 
     private val caller = CallerPreset("123e4567-e89b-12d3-a456-426614174000", "Mom", "+91 98765 43210")
+
+    private val manager = CallerPreset("123e4567-e89b-12d3-a456-426614174002", "Manager", "")
+
+    private val scenarios =
+        listOf(
+            CallScenario(
+                id = "123e4567-e89b-12d3-a456-426614174003",
+                name = "Escape dinner",
+                callerPresetId = caller.id,
+                talkSeconds = 30,
+            ),
+            CallScenario(
+                id = "123e4567-e89b-12d3-a456-426614174004",
+                name = "Meeting",
+                callerPresetId = manager.id,
+                delaySeconds = 600,
+                ringSeconds = 20,
+                talkSeconds = 60,
+                followUpMinutes = 5,
+            ),
+        )
+
+    private val repeating =
+        listOf(
+            RecurringCall(
+                id = "123e4567-e89b-12d3-a456-426614174005",
+                callerPresetId = caller.id,
+                days = DayOfWeek.entries.take(5).toSet(),
+                time = LocalTime.of(17, 30),
+            ),
+            RecurringCall(
+                id = "123e4567-e89b-12d3-a456-426614174006",
+                callerPresetId = manager.id,
+                days = setOf(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY),
+                time = LocalTime.of(8, 0),
+                scenarioId = scenarios[1].id,
+            ),
+        )
 
     @Test
     fun exportAppScreens() {
@@ -53,11 +96,13 @@ class StoreScreenshotTest {
                 screen = screen,
                 onOpenThemeSettings = {},
                 onBack = {},
-                callerPresets = listOf(caller),
+                callerPresets = listOf(caller, manager),
                 callSettings = CallSettings(),
                 callAccess = CallAccess(),
                 scheduledCalls = listOf(schedule),
+                notificationsAllowed = true,
                 exactAlarmAllowed = true,
+                routines = Routines(scenarios = scenarios, repeating = repeating),
             )
         }
 
@@ -68,6 +113,8 @@ class StoreScreenshotTest {
             AppScreen.CALL_SETTINGS to "call-settings",
             AppScreen.THEME_SETTINGS to "appearance",
             AppScreen.ABOUT to "about",
+            AppScreen.SCENARIOS to "scenarios",
+            AppScreen.REPEATING to "repeating",
         ).forEach { (next, name) ->
             composeRule.runOnIdle { screen = next }
             composeRule.waitForIdle()
@@ -102,7 +149,7 @@ class StoreScreenshotTest {
                     phase = nextPhase
                 }
                 composeRule.waitForIdle()
-                val name = "${nextStyle.name}-${nextPhase.name}".lowercase().replace('_', '-')
+                val name = "${nextStyle.ordinal + 1}-${nextPhase.name.lowercase()}"
                 save("call-style-$name.png", "call-root")
             }
         }

@@ -6,7 +6,9 @@
 
 ## Screenshots
 
-<table><tr><td align="center"><img src="docs/screenshots/app-home.png" width="200" alt="Home"><br>Home</td><td align="center"><img src="docs/screenshots/app-callers.png" width="200" alt="Callers"><br>Callers</td><td align="center"><img src="docs/screenshots/app-schedules.png" width="200" alt="Schedules"><br>Schedules</td><td align="center"><img src="docs/screenshots/call-style-google-phone-incoming.png" width="200" alt="Incoming call"><br>Incoming call</td></tr></table>
+<table><tr><td align="center"><img src="docs/screenshots/app-home.png" width="200" alt="Home"><br>Home</td><td align="center"><img src="docs/screenshots/app-callers.png" width="200" alt="Callers"><br>Callers</td><td align="center"><img src="docs/screenshots/app-schedules.png" width="200" alt="Schedules"><br>Schedules</td><td align="center"><img src="docs/screenshots/call-style-1-incoming.png" width="200" alt="Incoming call"><br>Incoming call</td></tr></table>
+
+<table><tr><td align="center"><img src="docs/screenshots/app-scenarios.png" width="200" alt="Call scenarios"><br>Call scenarios</td><td align="center"><img src="docs/screenshots/app-repeating.png" width="200" alt="Repeating calls"><br>Repeating calls</td></tr></table>
 
 ## Features
 - Any caller name, with an optional number label
@@ -74,11 +76,11 @@ For a full-screen call over the lock screen, turn on **Full-screen incoming call
 
 ## Call screen designs
 
-<table><tr><td align="center"><img src="docs/screenshots/call-style-google-phone-incoming.png" width="200" alt="Google dialer"><br>Google dialer</td><td align="center"><img src="docs/screenshots/call-style-oneplus-incoming.png" width="200" alt="OnePlus dialer"><br>OnePlus dialer</td><td align="center"><img src="docs/screenshots/call-style-samsung-incoming.png" width="200" alt="Samsung style"><br>Samsung style</td><td align="center"><img src="docs/screenshots/call-style-redmi-incoming.png" width="200" alt="Redmi style"><br>Redmi style</td></tr></table>
+<table><tr><td align="center"><img src="docs/screenshots/call-style-1-incoming.png" width="200" alt="Style 1"><br>Style 1</td><td align="center"><img src="docs/screenshots/call-style-2-incoming.png" width="200" alt="Style 2"><br>Style 2</td><td align="center"><img src="docs/screenshots/call-style-3-incoming.png" width="200" alt="Style 3"><br>Style 3</td><td align="center"><img src="docs/screenshots/call-style-4-incoming.png" width="200" alt="Style 4"><br>Style 4</td></tr></table>
 
-<table><tr><td align="center"><img src="docs/screenshots/call-style-google-phone-active.png" width="200" alt="Google dialer"><br>Google dialer</td><td align="center"><img src="docs/screenshots/call-style-oneplus-active.png" width="200" alt="OnePlus dialer"><br>OnePlus dialer</td><td align="center"><img src="docs/screenshots/call-style-samsung-active.png" width="200" alt="Samsung style"><br>Samsung style</td><td align="center"><img src="docs/screenshots/call-style-redmi-active.png" width="200" alt="Redmi style"><br>Redmi style</td></tr></table>
+<table><tr><td align="center"><img src="docs/screenshots/call-style-1-active.png" width="200" alt="Style 1"><br>Style 1</td><td align="center"><img src="docs/screenshots/call-style-2-active.png" width="200" alt="Style 2"><br>Style 2</td><td align="center"><img src="docs/screenshots/call-style-3-active.png" width="200" alt="Style 3"><br>Style 3</td><td align="center"><img src="docs/screenshots/call-style-4-active.png" width="200" alt="Style 4"><br>Style 4</td></tr></table>
 
-These designs are inspired by common phone layouts and differ in details. AlibiCall is not affiliated with or endorsed by Google, OnePlus, Samsung or Xiaomi.
+These designs are inspired by common phone layouts and differ in details. AlibiCall is not affiliated with or endorsed by Google or any phone maker.
 
 ## Troubleshooting
 
