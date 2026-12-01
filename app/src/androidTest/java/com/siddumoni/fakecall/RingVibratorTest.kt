@@ -7,12 +7,12 @@ import com.siddumoni.fakecall.notifications.RingVibrator
 import com.siddumoni.fakecall.scheduling.ScheduledCall
 import com.siddumoni.fakecall.scheduling.ScheduledCallAction
 import com.siddumoni.fakecall.scheduling.ScheduledCallDeliveryMode
-import com.siddumoni.fakecall.scheduling.ScheduledCallState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.util.UUID
@@ -27,7 +27,6 @@ class RingVibratorTest {
             callerPresetId = UUID.randomUUID().toString(),
             triggerAtEpochMillis = System.currentTimeMillis(),
             deliveryMode = ScheduledCallDeliveryMode.EXACT,
-            state = ScheduledCallState.RINGING,
         )
 
     @After
@@ -39,7 +38,7 @@ class RingVibratorTest {
     @Test
     fun stopsWhenTheCallStopsRingingWithoutAnExplicitStop() =
         runBlocking {
-            schedules.upsert(call)
+            ring()
             RingVibrator.start(context, call.id, RING_MILLIS)
             delay(SETTLE_MILLIS)
             assertEquals(call.id, RingVibrator.ringingCallId())
@@ -52,12 +51,18 @@ class RingVibratorTest {
     @Test
     fun doesNotKeepVibratingForACallThatEndedBeforeItStarted() =
         runBlocking {
-            schedules.upsert(call.copy(state = ScheduledCallState.ENDED))
+            ring()
+            schedules.transition(call.id, ScheduledCallAction.DECLINE)
 
             RingVibrator.start(context, call.id, RING_MILLIS)
 
             awaitStopped()
         }
+
+    private suspend fun ring() {
+        schedules.upsert(call)
+        assertTrue(schedules.transition(call.id, ScheduledCallAction.ALARM_FIRED))
+    }
 
     private suspend fun awaitStopped() {
         withTimeout(TIMEOUT_MILLIS) {
