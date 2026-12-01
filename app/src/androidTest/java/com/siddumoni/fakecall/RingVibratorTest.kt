@@ -25,7 +25,7 @@ class RingVibratorTest {
         ScheduledCall(
             id = UUID.randomUUID().toString(),
             callerPresetId = UUID.randomUUID().toString(),
-            triggerAtEpochMillis = System.currentTimeMillis(),
+            triggerAtEpochMillis = System.currentTimeMillis() + RING_MILLIS,
             deliveryMode = ScheduledCallDeliveryMode.EXACT,
         )
 
