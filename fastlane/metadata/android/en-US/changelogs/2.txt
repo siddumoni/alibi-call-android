@@ -1,0 +1,1 @@
+Fixed vibration sometimes continuing after a call ended. Call styles are now named Style 1 to 4.
