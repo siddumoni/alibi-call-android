@@ -31,7 +31,7 @@ Suggested category: Tools. Contact email: your own (required by Play).
 ## 4. App content declarations
 | Form | Answer |
 |---|---|
-| Privacy policy | https://github.com/siddumoni/fake-call-android/blob/main/docs/PRIVACY.md |
+| Privacy policy | https://github.com/siddumoni/alibi-call-android/blob/main/docs/PRIVACY.md |
 | Ads | No ads |
 | App access | All functionality available without login |
 | Data safety | Collects no data, shares no data |

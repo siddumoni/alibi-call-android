@@ -157,7 +157,7 @@
     <string name="about_title">About</string>
     <string name="about_version">Version %1$s</string>
     <string name="about_privacy_title">Privacy policy</string>
-    <string name="about_privacy_body">This app collects no personal data and has no internet permission, ads or analytics. Caller names, number labels, scenarios, reminder notes, schedules and settings stay in the app\'s private storage on this phone and are never sent anywhere. Backup is turned off. Uninstalling the app or clearing its storage deletes everything. Questions: github.com/siddumoni/fake-call-android/issues</string>
+    <string name="about_privacy_body">This app collects no personal data and has no internet permission, ads or analytics. Caller names, number labels, scenarios, reminder notes, schedules and settings stay in the app\'s private storage on this phone and are never sent anywhere. Backup is turned off. Uninstalling the app or clearing its storage deletes everything. Questions: github.com/siddumoni/alibi-call-android/issues</string>
     <string name="about_use_title">Use it responsibly</string>
     <string name="about_use_body">Calls are simulated on this phone only. Nobody is dialled. Do not use the app to impersonate real people, organisations or emergency services, or to mislead others to their harm. The app is not affiliated with or endorsed by any phone maker or Google.</string>
     <string name="about_license_title">License</string>

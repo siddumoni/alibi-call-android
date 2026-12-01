@@ -4,7 +4,7 @@ Last updated: 2026-11-29
 
 ## Repository state
 
-- Repository: https://github.com/siddumoni/fake-call-android
+- Repository: https://github.com/siddumoni/alibi-call-android
 - Latest merge covered here: PR #33 at `76c77a4`.
 - Minimum OS: Android 15 (API 35); target SDK 37; compile platform Android 17 API 37.1.
 - Pull requests and `main` run build/unit/lint/manifest policy, CodeQL, secret scan, OSV and instrumented tests on seven configurations across API 35/36/37 (compact, standard, expanded, landscape and 200% compact font scale).
