@@ -24,7 +24,7 @@
 ## Get started
 You need Android 15 or later.
 
-1. Install the app. APK files are on the [Releases](https://github.com/siddumoni/fake-call-android/releases) page.
+1. Install the app. APK files are on the [Releases](https://github.com/siddumoni/alibi-call-android/releases) page.
 2. Open it and allow **notifications**.
 3. Allow **Alarms & reminders** when asked.
 4. Add a caller under **Caller profiles**.
